@@ -343,7 +343,7 @@ export const STOP_CHILD_CANCEL_GRACE_MS = 3_000
 
 /**
  * The reason the engine threads through its own `AbortController` for a deliberate user interrupt
- * (`@oh-my-pi/pi-tui/src/chat/messages.ts::USER_INTERRUPT_LABEL`).
+ * (`@oh-my-pi/pi-coding-agent`'s `session/messages::USER_INTERRUPT_LABEL`).
  *
  * The engine compares this exact string, it does not merely log it: `AgentSession.abort()` marks the
  * aborted message as a user interrupt, suppresses advisor auto-resume and restores queued input
@@ -443,10 +443,8 @@ export const RULES_CONTENT_MAX_BYTES = 256 * 1024
 export const CAPABILITY_WARNINGS_MAX = 100
 export const CAPABILITY_ERRORS_MAX = 100
 
-/** The seven per-source skill toggles, without their `skills.` settings prefix. */
+/** The five per-source skill toggles, without their `skills.` settings prefix. */
 export const SKILL_SOURCE_IDS = [
-  'enableCodexUser',
-  'enableClaudeUser',
   'enableClaudeProject',
   'enablePiUser',
   'enablePiProject',
@@ -997,4 +995,4 @@ export const PLUGIN_WORKER_EVENTS_MAX = 64
 export const PLUGIN_WORKER_EVENT_HANDLERS_MAX = 8
 
 /** Status message every uncaught host failure is reported with. */
-export const HOST_VERSION = '0.2.4'
+export const HOST_VERSION = '0.3.0'

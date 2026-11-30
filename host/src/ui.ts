@@ -11,14 +11,14 @@ import type {
   ExtensionAskDialogQuestion,
   ExtensionAskDialogResult,
   ExtensionFormDialogResult,
+  ExtensionTheme,
   ExtensionUIContext,
   ExtensionUIDialogOptions,
   ExtensionUISelectItem,
   HtmlFormData,
   HtmlFormValue,
-  Theme,
 } from '@oh-my-pi/pi-coding-agent'
-import type { ChoiceField, HtmlForm, TextField } from '@oh-my-pi/pi-tui/html-form/parse'
+import type { ChoiceField, HtmlForm, TextField } from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
 
 import { UI_REQUEST_TIMEOUT_ENV, UI_REQUEST_TIMEOUT_MS } from './constants.ts'
 import type { SessionEvents } from './events.ts'
@@ -29,7 +29,7 @@ export interface UiEngineBindings {
   /** Label of one select option, matching how the engine labels them for other frontends. */
   readonly selectOptionLabel: (option: ExtensionUISelectItem) => string
   /** Shared default theme object (this host renders no TUI, but extensions read it). */
-  readonly theme: Theme
+  readonly theme: ExtensionTheme
   /** The engine's own answer to an `ask` dialog whose deadline elapsed; see `sdk.ts`'s binding. */
   readonly timedOutAsk: (questions: ExtensionAskDialogQuestion[]) => ExtensionAskDialogResult
   /**
@@ -351,12 +351,10 @@ export class UiBridge {
       setWorkingMessage: () => {},
       setFooter: () => {},
       setHeader: () => {},
-      setEditorComponent: () => {},
       // The desktop host draws no TUI editor, so nothing was ever installed — which is what the
       // engine's own headless contexts answer too (`session/agent-session.ts`). An extension that
       // wraps the factory gets `undefined` and keeps its own editor, which is the honest answer here
       // rather than a factory over a terminal the host does not have.
-      getEditorComponent: () => undefined,
       addAutocompleteProvider: () => {},
       custom: () => Promise.resolve(undefined as never),
       get theme() {

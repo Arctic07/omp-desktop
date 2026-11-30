@@ -76,8 +76,10 @@ const BUNDLE_DIR = path.join(distDir, BUNDLE_DIRNAME)
  * The list mirrors the pipeline's own `BUNDLED_PACKAGES` (`scripts/legacy-pi-virtual-module.ts`),
  * which the pipeline does not export: it reads `packages/<dir>/package.json` for each entry, so a
  * package it names but this map does not link fails the build with ENOENT (the 18.6.1 SDK added
- * `catalog`). Re-check this map against that list on every SDK bump - it was last checked against
- * 19.1.0, whose list is still these seven.
+ * `catalog`, and 19.3.0 added `omptype` while renaming pi-tui's directory from `tui` to `ui`). The
+ * engine resolves these through npm-style hoisting, which pnpm's hidden hoist does not provide on
+ * the tree's path, so every entry has to be linked here. Re-check this map against that list on
+ * every SDK bump - it was last checked against 19.3.0.
  */
 const BUNDLED_PACKAGES: Record<string, string> = {
   agent: '@oh-my-pi/pi-agent-core',
@@ -85,8 +87,11 @@ const BUNDLED_PACKAGES: Record<string, string> = {
   catalog: '@oh-my-pi/pi-catalog',
   'coding-agent': '@oh-my-pi/pi-coding-agent',
   natives: '@oh-my-pi/pi-natives',
-  tui: '@oh-my-pi/pi-tui',
+  // The engine's directory for pi-tui is `ui`, and `omptype` joined the list in 19.3.0: extensions
+  // import it for schema builders and must share the host's lazy JIT runtime.
+  ui: '@oh-my-pi/pi-tui',
   utils: '@oh-my-pi/pi-utils',
+  omptype: '@oh-my-pi/omptype',
 }
 
 /** Pipeline scripts copied into the input tree so their derived paths land inside it. */

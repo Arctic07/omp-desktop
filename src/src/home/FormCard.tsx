@@ -139,6 +139,13 @@ function Spans({ spans, className }: { spans: readonly UiFormSpan[]; className?:
         if (span.style === "em") {
           return <em key={key}>{span.text}</em>;
         }
+        if (span.style === "mark") {
+          return (
+            <mark key={key} className="rounded bg-warning/20 px-0.5">
+              {span.text}
+            </mark>
+          );
+        }
         return <span key={key}>{span.text}</span>;
       })}
     </span>

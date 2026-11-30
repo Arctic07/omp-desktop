@@ -202,8 +202,6 @@ const en: SkillsCopy = {
   masterDescription: 'The engine’s `skills.enabled`: while it is off, the engine loads no skill at all.',
   masterOffHint: 'The master switch is off, so the engine loads none of the skills above.',
   sourceLabels: {
-    enableCodexUser: 'Codex (user)',
-    enableClaudeUser: 'Claude (user)',
     enableClaudeProject: 'Claude (project)',
     enablePiUser: 'OMP (user)',
     enablePiProject: 'OMP (project)',
@@ -294,8 +292,6 @@ const zh: SkillsCopy = {
   masterDescription: '引擎的 `skills.enabled`：关闭时引擎不加载任何技能。',
   masterOffHint: '主开关已关闭，上面的技能一个都不会被加载。',
   sourceLabels: {
-    enableCodexUser: 'Codex（用户级）',
-    enableClaudeUser: 'Claude（用户级）',
     enableClaudeProject: 'Claude（项目级）',
     enablePiUser: 'OMP（用户级）',
     enablePiProject: 'OMP（项目级）',

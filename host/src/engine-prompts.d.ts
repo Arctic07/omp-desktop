@@ -10,13 +10,8 @@ declare module '@oh-my-pi/pi-coding-agent/prompts/system/title-system' {
   export default text
 }
 
-/** `/tan`'s two prompts, read as text the same way. */
+/** `/tan`'s own prompt, read as text the same way. */
 declare module '@oh-my-pi/pi-coding-agent/prompts/system/tan-context-switch' {
-  const text: string
-  export default text
-}
-
-declare module '@oh-my-pi/pi-coding-agent/prompts/system/background-tan-dispatch' {
   const text: string
   export default text
 }

@@ -82,7 +82,7 @@ function harness(
       calls.push('waitIdle')
       if (options.stuck === true) await new Promise<void>(() => {})
     },
-    runModeExitTeardown: async (teardown: () => Promise<void>) => {
+    withQueueDrainPaused: async (teardown: () => Promise<void>) => {
       calls.push('teardown')
       await teardown()
     },

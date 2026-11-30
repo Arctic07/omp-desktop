@@ -23,7 +23,6 @@ import {
   SessionManager,
 } from '@oh-my-pi/pi-coding-agent'
 import tanContextSwitchPrompt from '@oh-my-pi/pi-coding-agent/prompts/system/tan-context-switch' with { type: 'text' }
-import backgroundTanDispatchPrompt from '@oh-my-pi/pi-coding-agent/prompts/system/background-tan-dispatch' with { type: 'text' }
 import type { MCPManager } from '@oh-my-pi/pi-coding-agent/mcp/manager'
 import { AgentRegistry } from '@oh-my-pi/pi-coding-agent/registry/agent-registry'
 import { BACKGROUND_TAN_DISPATCH_MESSAGE_TYPE } from '@oh-my-pi/pi-coding-agent/session/messages'
@@ -237,18 +236,18 @@ export async function dispatchTan(
     throw error
   }
 
-  // The dispatch line is the conversation's record of a job it now owns; a running turn queues it
-  // for the next turn rather than steering the answer in flight.
-  await session.sendCustomMessage(
-    {
-      customType: BACKGROUND_TAN_DISPATCH_MESSAGE_TYPE,
-      content: prompt.render(backgroundTanDispatchPrompt, { jobId, work: trimmed }),
-      display: true,
-      attribution: 'user',
-      details: { jobId, work: trimmed, sessionFile: cloneFile },
-    },
-    { triggerTurn: false, deliverAs: 'nextTurn' },
-  )
+  // The dispatch line is the conversation's record of a job it now owns. It is a display-only row:
+  // the run the reader started is the tan's own, and the parent agent learns about it from the
+  // job's result rather than from this notice (`excludeFromContext`, which the engine's own
+  // `/tan` controller uses for the same line).
+  await session.sendCustomMessage({
+    customType: BACKGROUND_TAN_DISPATCH_MESSAGE_TYPE,
+    content: trimmed,
+    display: true,
+    excludeFromContext: true,
+    attribution: 'agent',
+    details: { jobId, work: trimmed, sessionFile: cloneFile },
+  })
   return { jobId }
 }
 

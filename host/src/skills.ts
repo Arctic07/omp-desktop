@@ -21,8 +21,6 @@ import {
   cfgSkillsEnableAgentsProject,
   cfgSkillsEnableAgentsUser,
   cfgSkillsEnableClaudeProject,
-  cfgSkillsEnableClaudeUser,
-  cfgSkillsEnableCodexUser,
   cfgSkillsEnablePiProject,
   cfgSkillsEnablePiUser,
   cfgSkillsEnabled,
@@ -59,8 +57,6 @@ type SkillSourceId = (typeof SKILL_SOURCE_IDS)[number]
  * that lands on nothing.
  */
 const SKILL_SOURCE_HANDLES: Record<SkillSourceId, Setting<boolean>> = {
-  enableCodexUser: cfgSkillsEnableCodexUser,
-  enableClaudeUser: cfgSkillsEnableClaudeUser,
   enableClaudeProject: cfgSkillsEnableClaudeProject,
   enablePiUser: cfgSkillsEnablePiUser,
   enablePiProject: cfgSkillsEnablePiProject,
@@ -70,8 +66,6 @@ const SKILL_SOURCE_HANDLES: Record<SkillSourceId, Setting<boolean>> = {
 
 /** How every source toggle maps to the engine's provider/level vocabulary. */
 const SKILL_SOURCE_LABELS: Record<SkillSourceId, string> = {
-  enableCodexUser: 'codex/user',
-  enableClaudeUser: 'claude/user',
   enableClaudeProject: 'claude/project',
   enablePiUser: 'native/user',
   enablePiProject: 'native/project',
@@ -117,8 +111,6 @@ async function discoverAll(paths: HostPaths, services: BootServices, sdk: SdkBun
     includeSkills: [],
     ignoredSkills: [],
     disabledExtensions: [],
-    enableCodexUser: true,
-    enableClaudeUser: true,
     enableClaudeProject: true,
     enablePiUser: true,
     enablePiProject: true,

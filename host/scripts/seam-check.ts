@@ -55,6 +55,12 @@ const APPROVED: Record<string, SeamKind> = {
   'src/models.ts': 'type',
   'src/slash.ts': 'type',
   'src/ui.ts': 'type',
+  // The form's wire shape reads the engine parser's types only; the bridge never names it at
+  // runtime (the functions arrive through `sdk.ts`'s `htmlForm` bundle).
+  'src/ui-form.ts': 'type',
+  // Tests exercise the engine's parser directly, the same way the shipped TUI and ACP hosts do.
+  'src/ui.test.ts': 'runtime',
+  'src/ui-form.test.ts': 'runtime',
   'src/session-view.ts': 'runtime',
   'src/session-activate.ts': 'runtime',
   'src/sessions.ts': 'type',

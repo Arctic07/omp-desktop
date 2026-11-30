@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import * as htmlForm from '@oh-my-pi/pi-tui/html-form/data'
-import * as htmlFormParse from '@oh-my-pi/pi-tui/html-form/parse'
+import * as htmlForm from '@oh-my-pi/pi-coding-agent/tools/html-form/data'
+import * as htmlFormParse from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
 
 import type { SessionEvents } from './events.ts'
 import type { UiEngineBindings } from './ui.ts'

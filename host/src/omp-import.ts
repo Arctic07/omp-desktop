@@ -477,8 +477,6 @@ async function readOurs(paths: HostPaths, services: BootServices, sdk: SdkBundle
       ignoredSkills: [],
       disabledExtensions: [],
       customDirectories: [],
-      enableCodexUser: true,
-      enableClaudeUser: true,
       enableClaudeProject: true,
       enablePiUser: true,
       enablePiProject: true,

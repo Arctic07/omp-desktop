@@ -207,7 +207,7 @@ async function abortDirectorTurn(session: AgentSession, graceMs: number): Promis
 /**
  * Stops every worker this conversation owns and restores the toolset it had before.
  *
- * The teardown runs inside `runModeExitTeardown` because aborting the active turn would otherwise
+ * The teardown runs inside `withQueueDrainPaused` because aborting the active turn would otherwise
  * let a queued steer or follow-up start against the still-installed vibe tools. The worker kill is
  * what persists `mode_change: none` (the engine's own mode-exit journal), so this path does not
  * write a second one.
@@ -233,7 +233,7 @@ export async function exitVibeMode(
   const restore = previousTools.get(session) ?? persistedPreviousTools(session) ?? []
   let killed = 0
   let failure: unknown
-  await session.runModeExitTeardown(async () => {
+  await session.withQueueDrainPaused(async () => {
     if (session.isStreaming) await abortDirectorTurn(session, options.abortGraceMs ?? VIBE_EXIT_ABORT_GRACE_MS)
     try {
       killed = await registry.killAll(parent, scope)

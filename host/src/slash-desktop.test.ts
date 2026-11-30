@@ -100,7 +100,7 @@ function harness(state: RpcGoalResult['state'] = null, answer?: string, streamin
     abort: async () => {
       calls.push('vibe-abort')
     },
-    runModeExitTeardown: async (teardown: () => Promise<void>) => {
+    withQueueDrainPaused: async (teardown: () => Promise<void>) => {
       calls.push('vibe-teardown')
       await teardown()
     },

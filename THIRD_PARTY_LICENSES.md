@@ -24,8 +24,8 @@ Also applies to:
 - `@babel/helper-plugin-utils@7.29.7`
 - `@babel/helper-replace-supers@7.29.7`
 - `@babel/helper-skip-transparent-expression-wrappers@7.29.7`
-- `@babel/helper-string-parser@7.29.7`
-- `@babel/helper-validator-identifier@7.29.7`
+- `@babel/helper-string-parser@7.29.7,8.1.3`
+- `@babel/helper-validator-identifier@7.29.7,8.0.6`
 - `@babel/helper-validator-option@7.29.7`
 - `@babel/plugin-syntax-jsx@7.29.7`
 - `@babel/plugin-syntax-typescript@7.29.7`
@@ -34,7 +34,7 @@ Also applies to:
 - `@babel/preset-typescript@7.29.7`
 - `@babel/template@7.29.7`
 - `@babel/traverse@7.29.10`
-- `@babel/types@7.29.8`
+- `@babel/types@7.29.8,8.1.3`
 
 ```text
 MIT License
@@ -91,7 +91,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## @babel/parser@7.29.9
+## @babel/parser@7.29.9,8.1.3
 
 Declared license: MIT
 
@@ -336,20 +336,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @oh-my-pi/omp-stats@19.1.0 and 8 more
+## @oh-my-pi/omp-stats@19.3.0 and 8 more
 
 Declared license: MIT
 
 Also applies to:
 
-- `@oh-my-pi/omptype@19.1.0`
-- `@oh-my-pi/pi-catalog@19.1.0`
-- `@oh-my-pi/pi-mnemopi@19.1.0`
-- `@oh-my-pi/pi-natives-win32-x64@19.1.0`
-- `@oh-my-pi/pi-natives@19.1.0`
-- `@oh-my-pi/pi-utils@19.1.0`
-- `@oh-my-pi/pi-wire@19.1.0`
-- `@oh-my-pi/snapcompact@19.1.0`
+- `@oh-my-pi/omptype@19.3.0`
+- `@oh-my-pi/pi-catalog@19.3.0`
+- `@oh-my-pi/pi-mnemopi@19.3.0`
+- `@oh-my-pi/pi-natives-win32-x64@19.3.0`
+- `@oh-my-pi/pi-natives@19.3.0`
+- `@oh-my-pi/pi-utils@19.3.0`
+- `@oh-my-pi/pi-wire@19.3.0`
+- `@oh-my-pi/snapcompact@19.3.0`
 
 ```text
 MIT License
@@ -376,15 +376,15 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @oh-my-pi/pi-agent-core@19.1.0 and 3 more
+## @oh-my-pi/pi-agent-core@19.3.0 and 3 more
 
 Declared license: MIT
 
 Also applies to:
 
-- `@oh-my-pi/pi-ai@19.1.0`
-- `@oh-my-pi/pi-coding-agent@19.1.0`
-- `@oh-my-pi/pi-tui@19.1.0`
+- `@oh-my-pi/pi-ai@19.3.0`
+- `@oh-my-pi/pi-coding-agent@19.3.0`
+- `@oh-my-pi/pi-tui@19.3.0`
 
 ```text
 MIT License
@@ -412,30 +412,27 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @opentelemetry/api-logs@0.220.0 and 18 more
+## @opentelemetry/api@1.10.0 and 15 more
 
 Declared license: Apache-2.0
 
 Also applies to:
 
-- `@opentelemetry/api@1.9.1`
-- `@opentelemetry/context-async-hooks@2.9.0`
-- `@opentelemetry/core@2.9.0`
-- `@opentelemetry/exporter-logs-otlp-proto@0.220.0`
-- `@opentelemetry/exporter-metrics-otlp-http@0.220.0`
-- `@opentelemetry/exporter-metrics-otlp-proto@0.220.0`
-- `@opentelemetry/exporter-trace-otlp-proto@0.220.0`
-- `@opentelemetry/otlp-exporter-base@0.220.0`
-- `@opentelemetry/otlp-transformer@0.220.0`
-- `@opentelemetry/resources@2.9.0`
-- `@opentelemetry/sdk-logs@0.220.0`
-- `@opentelemetry/sdk-metrics@2.9.0`
-- `@opentelemetry/sdk-trace-base@2.9.0`
-- `@opentelemetry/sdk-trace-node@2.9.0`
-- `@opentelemetry/sdk-trace@2.9.0`
+- `@opentelemetry/context-async-hooks@3.1.1`
+- `@opentelemetry/core@3.1.1`
+- `@opentelemetry/exporter-logs-otlp-proto@0.301.2`
+- `@opentelemetry/exporter-metrics-otlp-http@0.301.2`
+- `@opentelemetry/exporter-metrics-otlp-proto@0.301.2`
+- `@opentelemetry/exporter-trace-otlp-proto@0.301.2`
+- `@opentelemetry/otlp-exporter-base@0.301.2`
+- `@opentelemetry/otlp-transformer@0.301.2`
+- `@opentelemetry/resources@3.1.1`
+- `@opentelemetry/sdk-logs@3.1.1`
+- `@opentelemetry/sdk-metrics@3.1.1`
+- `@opentelemetry/sdk-trace@3.1.1`
 - `@opentelemetry/semantic-conventions@1.43.0`
 - `baseline-browser-mapping@2.11.28`
-- `chromium-bidi@16.0.1`
+- `chromium-bidi@157.0.8090-0`
 
 ```text
                                  Apache License
@@ -1452,7 +1449,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 ```
 
-## axe-core@4.13.0
+## axe-core@4.14.1
 
 Declared license: MPL-2.0
 
@@ -1525,7 +1522,7 @@ OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## axe-core@4.13.0
+## axe-core@4.14.1
 
 Declared license: MPL-2.0
 
@@ -3233,7 +3230,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## devtools-protocol@0.0.1638949
+## devtools-protocol@0.0.1717327
 
 Declared license: BSD-3-Clause
 
@@ -5039,7 +5036,7 @@ TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## lucide-react@1.57.0
+## lucide-react@1.57.0,1.84.0
 
 Declared license: ISC
 
@@ -5367,7 +5364,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## modern-tar@0.7.7
+## modern-tar@0.8.7
 
 Declared license: MIT
 
@@ -6133,14 +6130,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ```
 
-## react-dom@19.2.7,19.3.0 and 2 more
+## react-dom@19.3.0,19.3.1 and 2 more
 
 Declared license: MIT
 
 Also applies to:
 
-- `react@19.2.7,19.3.0`
-- `scheduler@0.27.0,0.28.0`
+- `react@19.3.0,19.3.1`
+- `scheduler@0.28.0`
 
 ```text
 MIT License
@@ -7147,7 +7144,7 @@ express Statement of Purpose.
     this CC0 or use of the Work.
 ```
 
-## typed-query-selector@2.12.2
+## typed-query-selector@2.12.4
 
 Declared license: MIT
 
@@ -7391,7 +7388,7 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## webdriver-bidi-protocol@0.4.2
+## webdriver-bidi-protocol@1.0.2
 
 Declared license: Apache-2.0
 
@@ -7599,7 +7596,7 @@ Declared license: Apache-2.0
    limitations under the License.
 ```
 
-## ws@8.21.3
+## ws@8.23.1
 
 Declared license: MIT
 
@@ -7717,7 +7714,7 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 ```
 
-## zod@3.25.76
+## zod@3.25.76,4.6.7
 
 Declared license: MIT
 
@@ -7749,8 +7746,8 @@ SOFTWARE.
 
 These packages declare Apache-2.0 but ship no license text of their own in the installed tree:
 
-- `@puppeteer/browsers@3.0.6` — author `The Chromium Authors` — https://github.com/puppeteer/puppeteer/tree/main#readme
-- `puppeteer-core@25.3.0` — author `The Chromium Authors` — https://github.com/puppeteer/puppeteer/tree/main#readme
+- `@puppeteer/browsers@3.2.7` — author `The Chromium Authors` — https://github.com/puppeteer/puppeteer/tree/main#readme
+- `puppeteer-core@25.18.1` — author `The Chromium Authors` — https://github.com/puppeteer/puppeteer/tree/main#readme
 
 ## No license file shipped (MIT OR Apache-2.0)
 

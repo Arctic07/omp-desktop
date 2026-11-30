@@ -23,7 +23,7 @@
  * `HtmlFormData` the tool reports to the model.
  */
 
-import type { ChoiceField, FormField, FormSpan, HtmlForm, TextField } from '@oh-my-pi/pi-tui/html-form/parse'
+import type { ChoiceField, FormField, FormSpan, HtmlForm, TextField } from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
 import type { HtmlFormData, HtmlFormValue } from './sdk.ts'
 import { sanitizeSvg } from './ui-form-svg.ts'
 
@@ -54,7 +54,7 @@ export const FORM_TEXT_MAX = 4_000
 /** One styled run of form text, as the parser reports it. */
 export interface FormWireSpan {
   readonly text: string
-  readonly style?: 'code' | 'strong' | 'em'
+  readonly style?: 'code' | 'strong' | 'em' | 'mark'
 }
 
 /** One answer of a choice field. */

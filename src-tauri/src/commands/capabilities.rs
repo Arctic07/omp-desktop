@@ -31,8 +31,6 @@ const SKILL_TARGETS: &[&str] = &["master", "source", "skill"];
 /// A write names one of these and nothing else: they are the engine's keys, not a vocabulary this
 /// layer invented.
 const SKILL_SOURCES: &[&str] = &[
-    "enableCodexUser",
-    "enableClaudeUser",
     "enableClaudeProject",
     "enablePiUser",
     "enablePiProject",

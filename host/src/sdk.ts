@@ -13,6 +13,7 @@ import type {
   buildSkillPromptMessage,
   CustomTool,
   CustomToolAPI,
+  ExtensionTheme,
   ExtensionUISelectItem,
   MCPManager,
   ModelRegistry,
@@ -32,8 +33,8 @@ import type { generateGitCommit, formatConventionalCommit } from '@oh-my-pi/pi-c
 import type { resolvePrimaryModel } from '@oh-my-pi/pi-coding-agent/commit/model-selection'
 import type { generateCommitMessage } from '@oh-my-pi/pi-coding-agent/utils/commit-message-generator'
 import type { completeSimple, SqliteAuthCredentialStore } from '@oh-my-pi/pi-ai'
-import type { defaultFormData, isArrayChoice, textValue } from '@oh-my-pi/pi-tui/html-form/data'
-import type { parseHtmlForm } from '@oh-my-pi/pi-tui/html-form/parse'
+import type { defaultFormData, isArrayChoice, textValue } from '@oh-my-pi/pi-coding-agent/tools/html-form/data'
+import type { parseHtmlForm } from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
 import type { formatModelRoleAlias, getKnownRoleIds, getRoleInfo, roleCandidatePool } from '@oh-my-pi/pi-coding-agent/config/model-roles'
 import type { getModelMatchPreferences, pickDefaultAvailableModel, resolveAllowedModels, resolveModelRoleValue } from '@oh-my-pi/pi-coding-agent/config/model-resolver'
 import type { MCPServer as EngineMcpServer } from '@oh-my-pi/pi-coding-agent/capability/mcp'
@@ -430,7 +431,7 @@ export interface SdkBundle {
    */
   readonly resetCapabilities: () => void
   /** Shared default theme instance (extensions read it; this host has no TUI). */
-  readonly theme: Theme
+  readonly theme: ExtensionTheme
   /** Label of one select option, as other frontends render it. */
   readonly selectOptionLabel: (option: ExtensionUISelectItem) => string
   /**
@@ -445,8 +446,8 @@ export interface SdkBundle {
    * The engine's own HTML-form reader and value rules, for the `ask` tool's form surface.
    *
    * `parseHtmlForm`, `defaultFormData`, `isArrayChoice` and `textValue` are the functions the
-   * engine's own TUI and ACP hosts draw and answer a form with, and they live in `@oh-my-pi/pi-tui` -
-   * the engine's rendering package, pinned to the engine's version. Reusing them keeps the form this
+   * engine's own TUI and ACP hosts draw and answer a form with; since engine 19.3 they live in
+   * `@oh-my-pi/pi-coding-agent/tools/html-form`, not the rendering package. Reusing them keeps the form this
    * desktop draws the form the engine would have drawn, and keeps the data it reports in the shapes
    * the model was told to expect (a number for `number`, an array only for a real group). Loaded
    * here with the rest of the graph because a second implementation would drift from the prompt.
@@ -560,6 +561,60 @@ export async function handOffCompiledWorkerSelector(argv: readonly string[]): Pr
   return true
 }
 
+/** The text-attribute helpers an {@link ExtensionTheme} adds over pi-tui's theme. */
+interface ThemeTextHelpers {
+  readonly bold: (text: string) => string
+  readonly italic: (text: string) => string
+  readonly underline: (text: string) => string
+  readonly strikethrough: (text: string) => string
+  readonly inverse: (text: string) => string
+}
+
+type ThemeHelperName = keyof ThemeTextHelpers
+
+/** The helper a property name asks for; the list is closed, so a miss is `undefined`. */
+function themeHelperName(property: string): ThemeHelperName | undefined {
+  switch (property) {
+    case 'bold':
+    case 'italic':
+    case 'underline':
+    case 'strikethrough':
+    case 'inverse':
+      return property
+    default:
+      return undefined
+  }
+}
+
+/** One facade per theme object, the way the engine caches one per theme. */
+const extensionThemes = new WeakMap<Theme, ExtensionTheme>()
+
+/**
+ * `theme` as extensions receive it: pi-tui's theme with the five text-attribute helpers extension
+ * renderers style text with.
+ *
+ * This is the engine's own facade over the engine's own theme (`ui/extensions/render-output.tsx`
+ * `extensionTheme`), rebuilt here because that module is not part of the public surface. The
+ * Proxy is how members are laid over a class instance's prototype methods, and the cast is the
+ * engine's own.
+ */
+function extensionTheme(theme: Theme, helpers: ThemeTextHelpers): ExtensionTheme {
+  const cached = extensionThemes.get(theme)
+  if (cached !== undefined) return cached
+  const facade = new Proxy(theme, {
+    get(target, property) {
+      const helper = typeof property === 'string' ? themeHelperName(property) : undefined
+      if (helper !== undefined) return helpers[helper]
+      const value = Reflect.get(target, property, target)
+      return typeof value === 'function' ? value.bind(target) : value
+    },
+    has: (target, property) =>
+      (typeof property === 'string' && themeHelperName(property) !== undefined) || Reflect.has(target, property),
+  }) as ExtensionTheme
+  extensionThemes.set(theme, facade)
+  return facade
+}
+
 /**
  * Loads every engine module the host uses, after the process environment is pinned, and initializes
  * the engine's theme singleton in the same pass: a headless host renders no terminal, but the engine
@@ -648,16 +703,11 @@ export async function loadSdk(): Promise<SdkBundle> {
   const ai = await import('@oh-my-pi/pi-ai')
   // The `ask` tool's form surface: the parser and the value rules the engine's own TUI and ACP
   // hosts draw a form with, loaded with the rest of the graph for the same reason.
-  const htmlFormParse = await import('@oh-my-pi/pi-tui/html-form/parse')
-  const htmlFormData = await import('@oh-my-pi/pi-tui/html-form/data')
+  const htmlFormParse = await import('@oh-my-pi/pi-coding-agent/tools/html-form/parse')
+  const htmlFormData = await import('@oh-my-pi/pi-coding-agent/tools/html-form/data')
+  const piTui = await import('@oh-my-pi/pi-tui/theme/runtime')
+  const piTuiText = await import('@oh-my-pi/pi-tui/theme/theme')
 
-  // The engine's theme is a module-level singleton that starts undefined and is assigned only by
-  // its own initializer: the CLI runs it for every mode before dispatch, and engine code reads it
-  // outside any terminal path. `tools/ask.ts` labels its completion row with `theme.status.success`
-  // before it ever looks for a dialog surface, so an uninitialized singleton makes every `ask`
-  // call fail with `undefined is not an object (evaluating 'theme.status')`. Initialized here, next
-  // to the module graph that owns it, so the `theme` binding below is never the undefined one.
-  await sdk.ensureTheme()
 
   return {
     version: sdk.VERSION,
@@ -755,7 +805,7 @@ export async function loadSdk(): Promise<SdkBundle> {
     resolveMemoryBackend: memoryBackend.resolveMemoryBackend,
     getMemoryRoot: memories.getMemoryRoot,
     resetCapabilities: capability.reset,
-    theme: sdk.theme,
+    theme: extensionTheme(piTui.currentTheme(), piTuiText),
     selectOptionLabel: extensionUi.getExtensionUISelectOptionLabel,
     timedOutAsk: extensionUi.timedOutAskDialogResult,
     htmlForm: {

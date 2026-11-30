@@ -247,10 +247,13 @@ function stopStub(options: {
 test('the stop reason is the engine user-interrupt label', () => {
   const require_ = createRequire(import.meta.url)
   const enginePackage = require_.resolve('@oh-my-pi/pi-coding-agent/package.json')
-  // `pi-tui` publishes only its root entry, and the constant's module is not re-exported by the
-  // engine, so the source file is read from the installed package rather than imported.
-  const tuiPackage = createRequire(enginePackage).resolve('@oh-my-pi/pi-tui/package.json')
-  const source = readFileSync(path.join(path.dirname(tuiPackage), 'src', 'chat', 'messages.ts'), 'utf8')
+  // The constant is published from `session/messages`, whose definition lives in the transcript
+  // messages module; the engine's own source is read from the installed package so the copy this
+  // leaf module carries cannot drift from what the engine compares.
+  const source = readFileSync(
+    path.join(path.dirname(enginePackage), 'src', 'session', 'transcript', 'messages.ts'),
+    'utf8',
+  )
   const declared = /export const USER_INTERRUPT_LABEL = "([^"]+)"/.exec(source)
   assert.equal(declared?.[1], USER_INTERRUPT_LABEL)
 })

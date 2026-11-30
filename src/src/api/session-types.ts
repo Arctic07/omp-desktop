@@ -605,7 +605,7 @@ export type UiRequest =
 /** One styled run of form text (`code`, `strong`, `em`, or plain). */
 export interface UiFormSpan {
   text: string
-  style?: 'code' | 'strong' | 'em' | null
+  style?: 'code' | 'strong' | 'em' | 'mark' | null
 }
 
 /** One answer of a choice field: the value the model receives, and the label the reader sees. */

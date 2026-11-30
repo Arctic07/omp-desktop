@@ -1,8 +1,8 @@
 diff --git a/dist/types/error/flags.d.ts b/dist/types/error/flags.d.ts
-index 7105059266daf853bc39ad8e5e5c87d934a00f96..cff20b0e97a7b2ba1013126bb88d944815e89f60 100644
+index 98f0d6c48a28b147b17d44320d09cbd785ec9b74..18013828d38d9f008d090ff0f8495373079da0c8 100644
 --- a/dist/types/error/flags.d.ts
 +++ b/dist/types/error/flags.d.ts
-@@ -44,6 +44,12 @@ export declare const PYTHON_HTTP2_STREAM_RESET_PATTERN: RegExp;
+@@ -51,6 +51,12 @@ export declare const PYTHON_HTTP2_STREAM_RESET_PATTERN: RegExp;
  export declare const PYTHON_HTTP_INCOMPLETE_CHUNK_PATTERN: RegExp;
  /** reqwest body-frame failures forwarded by the Codex HTTP proxy. */
  export declare const CODEX_HTTP_BODY_READ_ERROR_PATTERN: RegExp;
@@ -16,10 +16,10 @@ index 7105059266daf853bc39ad8e5e5c87d934a00f96..cff20b0e97a7b2ba1013126bb88d9448
  export declare function isRequestBodyReadTimeout(status: number | undefined, message: string | undefined): boolean;
  /** Exact pre-output Responses 408 that needs a changed-request recovery path. */
 diff --git a/src/error/flags.ts b/src/error/flags.ts
-index 75a0f335d201fadeee342865917743127390a4cc..13bf4c6ff3ff639ce4610833029ddaf840c703ae 100644
+index 70cabef176e1359bfcce6cfc150bddcdca5ff68a..8318e3a93291c9ce31b179658e470d739da773d6 100644
 --- a/src/error/flags.ts
 +++ b/src/error/flags.ts
-@@ -177,6 +177,13 @@ export const PYTHON_HTTP_INCOMPLETE_CHUNK_PATTERN =
+@@ -186,6 +186,13 @@ export const PYTHON_HTTP_INCOMPLETE_CHUNK_PATTERN =
  	/peer closed connection without sending complete message body \(incomplete chunked read\)/;
  /** reqwest body-frame failures forwarded by the Codex HTTP proxy. */
  export const CODEX_HTTP_BODY_READ_ERROR_PATTERN = /\btransport error reading codex response body\b/i;
@@ -33,7 +33,7 @@ index 75a0f335d201fadeee342865917743127390a4cc..13bf4c6ff3ff639ce4610833029ddaf8
  
  const RESPONSES_REQUEST_BODY_READ_TIMEOUT_PATTERN = /\btimed out reading request body\b/i;
  
-@@ -603,6 +610,7 @@ function isTransientErrorText(text: string): boolean {
+@@ -625,6 +632,7 @@ function isTransientErrorText(text: string): boolean {
  		isStreamReadErrorText(text) ||
  		PYTHON_HTTP2_STREAM_RESET_PATTERN.test(text) ||
  		PYTHON_HTTP_INCOMPLETE_CHUNK_PATTERN.test(text) ||
