@@ -4,8 +4,8 @@
  *
  * Why this exists: `rules.md#engine-upgrade-and-distribution` makes an SDK upgrade a deliberate act - the pinned version has
  * to be revisited on purpose, not noticed by accident, and nothing in the app polls upstream on its
- * own. This repo is hosted on Gitee with no CI infrastructure of its own, so the check ships as a
- * script any CI or local scheduler can run on its own clock (hourly in the deployment note).
+ * own. The repository is hosted on GitHub; the check ships as a script any CI or local scheduler
+ * can run on its own clock (hourly in the deployment note).
  *
  * What it does: reads the `@oh-my-pi/pi-coding-agent` version out of `host/package.json` (the local
  * pinned value - `rules.md#version-axes` puts the SDK axis there) and issues one GET against
