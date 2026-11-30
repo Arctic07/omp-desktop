@@ -20,6 +20,21 @@ fn collector() -> (Sink, Arc<Mutex<Vec<TerminalFrame>>>) {
     (sink, frames)
 }
 
+/// The lock every test that starts a real shell takes.
+///
+/// ConPTY sessions started concurrently on this machine's console host can wedge the second spawn:
+/// `cargo test --lib` in parallel hung in two of five runs on 2026-11-30, while the same suite with
+/// `--test-threads=1` was green. The tests below are otherwise independent, so this lock is the
+/// whole of their serialization - the rest of the suite stays parallel.
+static PTY_TEST_LOCK: Mutex<()> = Mutex::new(());
+
+/// The pty lane for one test; a panic while it is held must not fail the tests after it.
+fn pty_guard() -> std::sync::MutexGuard<'static, ()> {
+    PTY_TEST_LOCK
+        .lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+}
+
 /// Everything the shell has printed so far, decoded back from the frames' base64.
 fn collected_text(frames: &Mutex<Vec<TerminalFrame>>) -> String {
     lock(frames)
@@ -67,6 +82,7 @@ fn plain_text_keeps_what_the_screen_shows_and_drops_the_rest() {
 /// would be testing the terminal client, not the service.
 #[test]
 fn a_shell_answers_a_command_and_leaves_nothing_behind() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let (sink, frames) = collector();
     let cwd = std::env::temp_dir();
@@ -133,6 +149,7 @@ fn a_shell_answers_a_command_and_leaves_nothing_behind() {
 /// than failing the terminal suite.
 #[test]
 fn a_burst_of_shell_output_is_coalesced_without_losing_bytes() {
+    let _pty = pty_guard();
     if std::process::Command::new("node")
         .arg("--version")
         .output()
@@ -216,6 +233,7 @@ fn a_burst_of_shell_output_is_coalesced_without_losing_bytes() {
 #[cfg(target_os = "windows")]
 #[test]
 fn closing_a_shell_ends_the_program_it_started() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let (sink, frames) = collector();
     let cwd = std::env::temp_dir();
@@ -347,6 +365,7 @@ fn a_device_status_query_is_answered_here_and_not_forwarded() {
 /// the page invented - and what it has printed can be read back as text.
 #[test]
 fn a_shell_is_listed_by_its_directory_and_its_output_can_be_read() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let (sink, frames) = collector();
     let cwd = std::env::temp_dir();
@@ -413,6 +432,7 @@ fn a_shell_is_listed_by_its_directory_and_its_output_can_be_read() {
 /// shell, a page closing left `watched` true forever and the next `create` started a new shell.
 #[test]
 fn a_page_leaving_unwatches_the_shell_even_with_the_agents_sink_attached() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let cwd = std::env::temp_dir();
     let owner = cwd.to_string_lossy().into_owned();
@@ -491,6 +511,7 @@ fn opening_in_a_file_is_refused() {
 /// first one started instead of piling up invisible pty's.
 #[test]
 fn terminals_are_per_tab_and_the_agent_reuses_only_an_unwatched_shell() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let cwd = std::env::temp_dir();
     let owner = cwd.to_string_lossy().into_owned();
@@ -562,6 +583,7 @@ fn terminals_are_per_tab_and_the_agent_reuses_only_an_unwatched_shell() {
 /// conversation, not the directory.
 #[test]
 fn another_owner_in_the_same_workspace_starts_its_own_shell() {
+    let _pty = pty_guard();
     let service = TerminalService::new();
     let cwd = std::env::temp_dir();
     let workspace = cwd.to_string_lossy().into_owned();

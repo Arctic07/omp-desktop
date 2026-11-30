@@ -31,7 +31,7 @@ import { desktopOf, type DesktopView } from './plugins-desktop.ts'
  * failed for a reason that had nothing to do with the block (2026-10-28). A directory of this test's
  * own is what the check actually means - a page entry inside the package it was declared in.
  */
-const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'omp-desktop-block-'))
+const ROOT = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'omp-desktop-block-')))
 fs.writeFileSync(path.join(ROOT, 'README.md'), '# fixture\n')
 process.on('exit', () => {
   try {

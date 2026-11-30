@@ -292,6 +292,10 @@ mod tests {
     fn a_relative_path_stays_inside_the_workspace() {
         let root = std::env::temp_dir().join(format!("omp-browser-policy-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
+        // Containment compares a canonicalized candidate against the roots as given; a workspace
+        // root arrives canonical (`AppState`'s `canonical_dir`), while `temp_dir()` on Windows can
+        // hand back an 8.3 alias (`C:\Users\<user>~1\…`) that no `canonicalize` result matches.
+        let root = std::fs::canonicalize(&root).unwrap();
         let file = root.join("index.html");
         std::fs::write(&file, "<html></html>").unwrap();
         let roots = vec![root.clone()];

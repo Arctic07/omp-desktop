@@ -456,10 +456,10 @@ export const scenarios: Record<string, Scenario> = {
       JSON.stringify(removed).slice(0, 200),
     )
 
-    // A definition another tool owns: listed, and not writable by this application.
-    const foreignDir = path.join(workspace, '.vscode')
+    // A definition another tool owns: the Claude provider's file, the one 19.3 still reads.
+    const foreignDir = path.join(workspace, '.claude')
     fs.mkdirSync(foreignDir, { recursive: true })
-    fs.writeFileSync(path.join(foreignDir, 'mcp.json'), JSON.stringify({ mcp: { servers: { 'smoke-foreign': { command: 'node', args: ['f'] } } } }), 'utf8')
+    fs.writeFileSync(path.join(foreignDir, 'mcp.json'), JSON.stringify({ mcpServers: { 'smoke-foreign': { command: 'node', args: ['f'] } } }), 'utf8')
     const foreign = (await list()).find(entry => entry.name === 'smoke-foreign')
     fs.rmSync(foreignDir, { recursive: true, force: true })
     fs.rmSync(path.join(workspace, '.omp'), { recursive: true, force: true })

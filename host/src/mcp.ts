@@ -263,6 +263,76 @@ function problemRow(message: string): Record<string, unknown> | null {
   }
 }
 
+/**
+ * The MCP config files the engine's own discovery reads.
+ *
+ * Two providers own them: the builtin one reads `<cwd>/.omp/{mcp.json,.mcp.json}` and the user files
+ * beside the app's `mcp.json`, while the Claude provider reads `<cwd>/.claude/{.mcp.json,mcp.json}`.
+ * The paths are stated here because the engine's discovery does not publish its candidate list - it
+ * reads, parses and moves on - and this module needs the files, not the servers, to report the one
+ * thing discovery cannot: a file that is present and unreadable. That includes the VS Code
+ * provider's file: 19.3 ignores a malformed `.vscode/mcp.json` without a warning too, so the check
+ * asks it the same question.
+ */
+function discoveryConfigFiles(paths: HostPaths, cwd: string): string[] {
+  return [
+    path.join(cwd, '.omp', 'mcp.json'),
+    path.join(cwd, '.omp', '.mcp.json'),
+    path.join(cwd, '.claude', '.mcp.json'),
+    path.join(cwd, '.claude', 'mcp.json'),
+    path.join(cwd, '.vscode', 'mcp.json'),
+    path.join(paths.agentDir, 'mcp.json'),
+    path.join(paths.agentDir, '.mcp.json'),
+  ]
+}
+
+/**
+ * Problem rows for config files the engine's discovery would skip without a word.
+ *
+ * The engine reads its MCP config files with `tryParseJson` and drops a file it cannot parse
+ * (`discovery/claude.ts`, `discovery/builtin.ts`); a valid JSON document with the wrong top-level
+ * shape is skipped there too. The settings page's problem list is built from the engine's warnings,
+ * which for these files are empty, so without this check a file that is there and broken is
+ * indistinguishable from a file that is not there at all. The engine's own reader is what decides
+ * readability (`readMCPConfigFile`), so this check adds no second parser; it only asks each file
+ * the question discovery silently answers by skipping it.
+ */
+async function unreadableConfigProblems(
+  paths: HostPaths,
+  sdk: SdkBundle,
+  cwd: string,
+): Promise<Record<string, unknown>[]> {
+  const problems: Record<string, unknown>[] = []
+  for (const file of discoveryConfigFiles(paths, cwd)) {
+    if (!fs.existsSync(file)) continue
+    let shape: unknown
+    try {
+      shape = await sdk.readMCPConfigFile(file)
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error)
+      problems.push(problemRowFor(file, `could not be read: ${reason}`))
+      continue
+    }
+    if (shape === null || typeof shape !== 'object' || Array.isArray(shape)) {
+      problems.push(problemRowFor(file, 'does not hold a JSON object'))
+      continue
+    }
+    const servers = (shape as { mcpServers?: unknown }).mcpServers
+    if (servers !== undefined && servers !== null && (typeof servers !== 'object' || Array.isArray(servers))) {
+      problems.push(problemRowFor(file, 'has an `mcpServers` value that is not a JSON object'))
+    }
+  }
+  return problems
+}
+
+/** One config problem in the shape the settings page shows, naming the file it is about. */
+function problemRowFor(file: string, reason: string): Record<string, unknown> {
+  // The sentence names the file as well as the row's `sourcePath`: the page shows both, and an
+  // engine warning (or a regression check) that only reads the text still finds the file.
+  const message = clampText(sanitizeConfigMessage(`${file}: ${reason}`), CAPABILITY_TEXT_MAX).text ?? ''
+  return { serverName: null, sourcePath: file, message }
+}
+
 /** The `mcp_list` payload. */
 async function mcpView(
   paths: HostPaths,
@@ -327,9 +397,15 @@ async function mcpView(
   })
 
   const capped = takeRows(rows, CAPABILITY_ROWS_MAX)
-  const problems = discovered.warnings
-    .map(message => problemRow(message))
-    .filter((row): row is Record<string, unknown> => row !== null)
+  // The files discovery skipped first (a present file nobody could parse is the actionable case),
+  // then the engine's own warnings.
+  const skipped = await unreadableConfigProblems(paths, sdk, cwd)
+  const problems = [
+    ...skipped,
+    ...discovered.warnings
+      .map(message => problemRow(message))
+      .filter((row): row is Record<string, unknown> => row !== null),
+  ]
   const errors = takeRows(problems, CAPABILITY_ERRORS_MAX)
   const disabledRows = takeRows(disabledServers, CAPABILITY_ROWS_MAX)
   const forcedRows = takeRows(forcedEnabled, CAPABILITY_ROWS_MAX)
