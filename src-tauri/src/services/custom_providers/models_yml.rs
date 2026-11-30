@@ -16,6 +16,26 @@ pub(super) const MANAGED_MARKER: &str = "# omp-desktop managed";
 
 pub(super) const MODELS_FILE: &str = "models.yml";
 
+/// The custom editor's dialects that carry chat models.
+///
+/// Their models state `kind: chat` explicitly. Without it the engine's catalog rules classify a
+/// custom model by its id, and an id the rules know can land in another kind: a custom provider
+/// keyed `local` (a user naming a local endpoint) made every `qwen*` row a `tiny` model, which the
+/// chat pickers do not list (2026-11-26, user report). The configured kind outranks the catalog's
+/// classification for the same id. `typesafe` and `openrouter-decisions` are runner APIs whose own
+/// kind is judge, so they are deliberately absent; the schema derives those.
+const CHAT_TRANSPORT_APIS: &[&str] = &[
+    "openai-completions",
+    "openai-responses",
+    "openai-codex-responses",
+    "azure-openai-responses",
+    "anthropic-messages",
+    "bedrock-converse-stream",
+    "google-generative-ai",
+    "google-gemini-cli",
+    "google-vertex",
+];
+
 pub(super) async fn write_models_yml_blocking(
     agent_dir: &Path,
     providers: Vec<CustomProvider>,
@@ -100,6 +120,9 @@ pub(super) fn render_models_yml(providers: &[CustomProvider]) -> String {
             for model in &provider.input.models {
                 out.push_str(&format!("      - id: {}\n", yaml_scalar(&model.id)));
                 out.push_str(&format!("        name: {}\n", yaml_scalar(&model.name)));
+                if CHAT_TRANSPORT_APIS.contains(&provider.input.api.as_str()) {
+                    out.push_str("        kind: chat\n");
+                }
                 out.push_str(&format!(
                     "        input: {}\n",
                     if model.supports_images {
@@ -259,7 +282,21 @@ mod tests {
         );
         assert!(rendered.contains("        contextWindow: 128000\n"));
         assert!(rendered.contains("        maxTokens: 8192\n"));
+        assert!(rendered.contains("        kind: chat\n"));
         assert!(rendered.contains("        input: [text]\n"));
+    }
+
+    /// A custom chat model states its kind, so a catalog rule for the same id cannot hide it; a
+    /// runner API keeps its own kind instead.
+    #[test]
+    fn chat_transports_state_their_kind_and_runner_apis_do_not() {
+        let chat = render_models_yml(&[provider("edge", true)]);
+        assert!(chat.contains("        kind: chat\n"));
+
+        let mut runner = provider("edge", true);
+        runner.input.api = "typesafe".to_owned();
+        let rendered = render_models_yml(&[runner]);
+        assert!(!rendered.contains("kind:"));
     }
 
     /// Both answers are written. Omitting `false` let the engine's provider-agnostic catalogue

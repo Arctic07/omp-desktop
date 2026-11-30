@@ -55,6 +55,12 @@ pub(crate) const PROVIDER_ENV: &[(&str, &str)] = &[
     ("zenmux", "ZENMUX_API_KEY"),
     ("zhipu-coding-plan", "ZHIPU_API_KEY"),
     ("qianfan", "QIANFAN_API_KEY"),
+    // The Qwen providers this application offers: the two Alibaba plans and the portal. Their
+    // models are the `qwen3.*` ids a reader recognises, so a key entered here is what makes them
+    // available in the picker at all (the catalogue only lists authenticated providers).
+    ("alibaba-coding-plan", "ALIBABA_CODING_PLAN_API_KEY"),
+    ("alibaba-token-plan", "ALIBABA_TOKEN_PLAN_API_KEY"),
+    ("qwen-portal", "QWEN_PORTAL_API_KEY"),
     ("synthetic", "SYNTHETIC_API_KEY"),
     ("minimax", "MINIMAX_API_KEY"),
     ("minimax-code", "MINIMAX_CODE_API_KEY"),
@@ -64,6 +70,7 @@ pub(crate) const PROVIDER_ENV: &[(&str, &str)] = &[
     ("opencode-zen", "OPENCODE_API_KEY"),
     ("opencode-go", "OPENCODE_API_KEY"),
     ("cline-pass", "CLINE_API_KEY"),
+    ("commandcode", "COMMAND_CODE_API_KEY"),
     ("firepass", "FIREPASS_API_KEY"),
     ("wafer-serverless", "WAFER_SERVERLESS_API_KEY"),
     ("xiaomi", "XIAOMI_API_KEY"),
@@ -648,5 +655,22 @@ mod tests {
         );
         let too_many: Vec<String> = (0..=PROVIDER_KEYS_MAX).map(|n| format!("k{n}")).collect();
         assert!(normalize_keys(&too_many).is_err());
+    }
+
+    /// Providers that serve the Qwen rows have to have a key variable: without one the settings
+    /// page offers no field, the host injects no credential, and every Qwen model stays out of the
+    /// catalogue. The expected names are the engine's documented ones, written literally here rather
+    /// than read back from the table, so a wrong spelling fails the test.
+    #[test]
+    fn the_qwen_serving_providers_can_store_a_key() {
+        for (id, env) in [
+            ("qwen-portal", "QWEN_PORTAL_API_KEY"),
+            ("alibaba-coding-plan", "ALIBABA_CODING_PLAN_API_KEY"),
+            ("alibaba-token-plan", "ALIBABA_TOKEN_PLAN_API_KEY"),
+            ("commandcode", "COMMAND_CODE_API_KEY"),
+        ] {
+            assert_eq!(api_key_env(id), env);
+            assert!(is_storable_provider_id(id));
+        }
     }
 }

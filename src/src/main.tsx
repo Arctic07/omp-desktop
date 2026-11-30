@@ -5,6 +5,7 @@ import { ThemeProvider } from 'next-themes'
 import App from '@/App'
 import { mainWindowReady } from '@/api/app'
 import { installClientErrorReporting } from '@/state/client-errors'
+import { suppressMiddleClickAutoscroll } from '@/lib/middle-click-autoscroll'
 import { LanguageProvider } from '@/lib/i18n'
 import { startupThemeGet, startupThemeSet } from '@/api/preferences'
 import { startAppSettings } from '@/state/app-settings'
@@ -17,6 +18,12 @@ import '@/index.css'
 // the failure a report is about, and a listener registered after the first render would miss it.
 // Every line it writes goes to `app.log` through `logs_write`.
 installClientErrorReporting()
+// Chromium's Windows build arms middle-click autoscroll on every scrollable surface; a wheel
+// press over the transcript would then keep scrolling by itself, past the reader's own gesture.
+// Refusing the button's default before anything mounts covers every surface this window owns.
+const releaseAutoscrollGuard = suppressMiddleClickAutoscroll(window)
+// Vite reloads the entry module in dev; the old listener must leave before the new one arrives.
+import.meta.hot?.dispose(releaseAutoscrollGuard)
 
 // The window is created hidden and this document is the only thing that may raise it: shown before
 // the webview has painted, the window carries WebView2's own white for a frame, which is the flash

@@ -17,6 +17,7 @@ import {
   type PreviewRailItem,
 } from "@/components/motion/preview-rail";
 import { followFloor, stopFollowing } from "@/lib/follow-scroll";
+import { isScrollbarPress } from "@/lib/scrollbar-press";
 import { useCopy, type Localized } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -679,9 +680,16 @@ export function MessageScroller({
         onViewportKeyDown?.(event);
       }}
       onPointerDown={(event) => {
-        // A press that lands on the scrollport itself is the scrollbar or its empty track: there
-        // is no wheel or key to name the direction, so the intent is unknown until it moves.
-        if (event.target === event.currentTarget) {
+        // A primary press that lands on the scrollport itself is the scrollbar or its empty track:
+        // there is no wheel or key to name the direction, so the intent is unknown until it moves.
+        // Any other button is not a scrollbar drag and must not latch that reading to its pointer.
+        if (
+          isScrollbarPress({
+            button: event.button,
+            target: event.target,
+            currentTarget: event.currentTarget,
+          })
+        ) {
           scrollbarPointerIdRef.current = event.pointerId;
           markUserScrollIntent("unknown");
         }
