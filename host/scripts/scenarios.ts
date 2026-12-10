@@ -9,7 +9,8 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 
-import { MAX_PROMPT_BYTES, PROTOCOL_VERSION } from '../src/constants.ts'
+import { MAX_PROMPT_BYTES } from '../src/constants.ts'
+import { PROTOCOL_VERSION } from '../src/protocol/version.ts'
 import { dataRoot, workspace } from './client.ts'
 import type { HostProcess } from './client.ts'
 import { helloChecks } from './harness.ts'

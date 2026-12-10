@@ -22,6 +22,14 @@ import { listMcp, removeMcp, setMcpEnabled, upsertMcp } from './mcp.ts'
 import { readMemory, readMemoryCatalog, runMemoryAction } from './memory.ts'
 import { applyMcpSources, scanMcpSources } from './mcp-sources.ts'
 import { applyOmpImport, scanOmpImport } from './omp-import.ts'
+import {
+  cancelLogin,
+  logoutProvider,
+  readLoginProviders,
+  startLogin,
+  submitLoginCode,
+  type LoginPort,
+} from './provider-login.ts'
 import { reclaimCaches, reclaimWindow } from './reclaim.ts'
 import { draftCommitMessage } from './commit-message.ts'
 import { modelSummary, roleCandidates, roleRows, setRole } from './models.ts'
@@ -119,6 +127,16 @@ export class Dispatcher {
   /** What the P1 session reads need: this host's store, and the engine's own entry stream. */
   #sessionPort(): PluginSessionsPort {
     return { paths: this.#context.paths, sdk: this.#context.sdk }
+  }
+
+  /** What the provider sign-in commands need: the engine's auth, and the sessions to re-bind. */
+  #loginPort(): LoginPort {
+    return {
+      sdk: this.#context.sdk,
+      auth: this.#context.services.auth,
+      models: this.#context.services.registry,
+      sessions: this.#context.registry,
+    }
   }
 
   /** Handles one inbound command. */
@@ -225,6 +243,25 @@ export class Dispatcher {
             id,
             await clearProviderKey(this.#context.services, frame.providerId),
           )
+          return
+        // OAuth sign-in, which the desktop's Providers page drives (`provider-login.ts`). The
+        // list is a store read (the engine's own provider registry plus this process's attempts),
+        // so it answers inline; starting a flow waits for the engine's first browser address or
+        // its refusal, which is a network-shaped wait and therefore detached.
+        case 'provider_login_list':
+          this.#ok(id, await readLoginProviders(this.#loginPort()))
+          return
+        case 'provider_login_start':
+          this.#detach(type, frame, () => startLogin(this.#loginPort(), frame))
+          return
+        case 'provider_login_code':
+          this.#ok(id, submitLoginCode(frame))
+          return
+        case 'provider_login_cancel':
+          this.#ok(id, cancelLogin(frame))
+          return
+        case 'provider_logout':
+          this.#detach(type, frame, () => logoutProvider(this.#loginPort(), frame))
           return
         case 'skills_list':
           this.#ok(id, await listSkills(this.#context.paths, this.#context.services, this.#context.sdk, frame))

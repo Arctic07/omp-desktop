@@ -94,7 +94,7 @@ const MODES = (process.env.OMP_DESKTOP_SMOKE_MODES ?? 'src').split(',') as HostM
  * sessions - through the write guard, through two turns and a rewind, and through a vibe-mode entry,
  * a worker, an in-flight turn and the exit.
  */
-const SCENARIOS = (process.env.OMP_DESKTOP_SMOKE_SCENARIOS ?? 'health,errors,roles,credentials,model-metadata,capabilities,plugins,mcp-write,cold,frames,transcript,resync,chunks,history,backpressure,preready,id-stability,encode-failure,redaction,ui,close-idempotent,stop,stop-turn,slash').split(',')
+const SCENARIOS = (process.env.OMP_DESKTOP_SMOKE_SCENARIOS ?? 'health,errors,roles,credentials,model-metadata,capabilities,plugins,mcp-write,cold,frames,transcript,resync,chunks,history,backpressure,preready,id-stability,encode-failure,redaction,ui,close-idempotent,stop,stop-turn,slash,provider-login').split(',')
 
 /**
  * Writes the engine `config.yml` the fixture data root runs under.

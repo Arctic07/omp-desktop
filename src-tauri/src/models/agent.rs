@@ -4,6 +4,7 @@ use serde_json::Value;
 mod chat;
 mod children;
 mod form;
+mod login;
 mod search;
 mod stop;
 mod work;
@@ -16,6 +17,10 @@ pub(crate) use children::{SessionChild, SessionChildren};
 pub(crate) use form::{
     UiFormAnswer, UiFormBlock, UiFormChoice, UiFormField, UiFormOption, UiFormSection, UiFormSpan,
     UiFormText,
+};
+pub(crate) use login::{
+    LoginAccount, LoginLogout, LoginManageLink, LoginProvider, LoginProviders, LoginStart,
+    LoginStep,
 };
 pub(crate) use search::{SessionSearchHit, SessionSearchSnippet};
 pub(crate) use stop::{AbortOutcome, BackgroundJob, ForceStopOutcome, StopJobOutcome};

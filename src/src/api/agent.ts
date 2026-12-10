@@ -40,6 +40,10 @@ import {
   type EngineRoleCandidates,
   type ModelRoleTable,
   type ProviderKeyResult,
+  type LoginLogout,
+  type LoginProviders,
+  type LoginStart,
+  type LoginStep,
   type ProviderSummary,
   type RuntimeStatus,
   type WorkspaceSummary,
@@ -105,6 +109,40 @@ export function providerKeysApply(
 
 export function providerClearKey(providerId: string): Promise<ProviderKeyResult> {
   return call(COMMANDS.providerClearKey, { providerId })
+}
+
+/**
+ * The providers the engine can sign in to.
+ *
+ * These are the engine's own login registry, not the key table above: an OAuth credential lives in
+ * the engine's `agent.db`, so its rows come from the host and not from this application's tables.
+ */
+export function providerLoginList(): Promise<LoginProviders> {
+  return call(COMMANDS.providerLoginList)
+}
+
+/**
+ * Starts one sign-in and answers once the engine produced its browser address (which the desktop
+ * has already opened at that point), or once it refused. `acceptRisk` is only ever true from the
+ * page's own press on the engine's warning.
+ */
+export function providerLoginStart(providerId: string, acceptRisk: boolean): Promise<LoginStart> {
+  return call(COMMANDS.providerLoginStart, { providerId, acceptRisk })
+}
+
+/** Answers the engine's paste-code prompt with the authorization code (or whole redirect URL). */
+export function providerLoginCode(providerId: string, code: string): Promise<LoginStep> {
+  return call(COMMANDS.providerLoginCode, { providerId, code })
+}
+
+/** Aborts the running sign-in; the engine's callback flow stops waiting for the browser. */
+export function providerLoginCancel(providerId: string): Promise<LoginStep> {
+  return call(COMMANDS.providerLoginCancel, { providerId })
+}
+
+/** Disconnects one stored account, running the provider's own sign-out hook. */
+export function providerLogout(providerId: string, credentialId: number): Promise<LoginLogout> {
+  return call(COMMANDS.providerLogout, { providerId, credentialId })
 }
 
 export function customProviderList(): Promise<CustomProvider[]> {

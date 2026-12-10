@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 
-import { BUNDLE_DIRNAME, type BundleFile, type BundleManifest, PLATFORM_TAG, resolvePackage } from './packages.ts'
+import { BUNDLE_DIRNAME, type BundleFile, type BundleManifest, PLATFORM_TAG, addonFiles, resolvePackage } from './packages.ts'
 
 /** The checks, named after what they pin rather than how they read it. */
 export type ProvenanceCheckName =
@@ -44,9 +44,7 @@ function versionOf(packageDir: string): string {
 /** The addon files the platform leaf package publishes, as size plus digest. */
 function publishedAddons(nativesDir: string): { file: string; bytes: number; sha256: string }[] {
   const leaf = resolvePackage(nativesDir, `@oh-my-pi/pi-natives-${PLATFORM_TAG}`)
-  const files = fs.readdirSync(leaf).filter(name => name.startsWith('pi_natives.') && name.endsWith('.node'))
-  if (files.length === 0) throw new Error(`${leaf} publishes no pi_natives.*.node`)
-  return files.map(file => {
+  return addonFiles(leaf).map(file => {
     const bytes = fs.readFileSync(path.join(leaf, file))
     return { file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
   })

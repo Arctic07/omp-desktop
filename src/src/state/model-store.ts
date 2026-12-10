@@ -22,6 +22,11 @@ import {
   providerClearKey,
   providerList,
   providerKeysApply,
+  providerLoginCancel,
+  providerLoginCode,
+  providerLoginList,
+  providerLoginStart,
+  providerLogout,
   runtimeStatus,
 } from '@/api/agent'
 import type {
@@ -30,6 +35,8 @@ import type {
   CustomProviderInput,
   EngineDataPaths,
   EngineModel,
+  LoginProvider,
+  LoginStart,
   ModelRoleRow,
   ProviderSummary,
   RuntimeStatus,
@@ -42,6 +49,8 @@ export interface ModelState {
   models: EngineModel[]
   roles: ModelRoleRow[]
   providers: ProviderSummary[]
+  /** The engine's sign-in providers; absent from `providers`, which is this application's key table. */
+  logins: LoginProvider[]
   customProviders: CustomProvider[]
   runtime: RuntimeStatus | null
   paths: EngineDataPaths | null
@@ -53,6 +62,7 @@ const EMPTY: ModelState = {
   models: [],
   roles: [],
   providers: [],
+  logins: [],
   customProviders: [],
   runtime: null,
   paths: null,
@@ -91,10 +101,11 @@ function patch(state: Partial<ModelState>): void {
 export async function loadModels(refresh = false): Promise<void> {
   patch({ status: 'loading', error: null })
   try {
-    const [catalogue, roles, providers, custom, runtime, paths] = await Promise.all([
+    const [catalogue, roles, providers, logins, custom, runtime, paths] = await Promise.all([
       engineModels(refresh),
       engineModelRoles(),
       providerList(),
+      providerLoginList(),
       customProviderList(),
       runtimeStatus(),
       engineDataPaths(),
@@ -105,6 +116,7 @@ export async function loadModels(refresh = false): Promise<void> {
       models: catalogue.models.filter((model) => isOffered(model.provider)),
       roles: roles.roles,
       providers: providers.filter((provider) => isOffered(provider.id)),
+      logins: logins.providers.filter((provider) => isOffered(provider.id)),
       customProviders: custom,
       runtime,
       paths,
@@ -153,6 +165,68 @@ export async function applyProviderKeys(
 
 export async function clearProviderKey(providerId: string): Promise<void> {
   await providerClearKey(providerId)
+  await refreshAfterWrite()
+}
+
+/**
+ * Re-reads the sign-in rows and, when a sign-in just landed, the catalogue behind them.
+ *
+ * A sign-in moves no key and no `models.yml`, so the rows themselves need only the engine's own
+ * list; but a *completed* one adds models to the catalogue, and the flow completes in the browser
+ * long after `provider_login_start` has answered `pending`. So the transition is observed here, on
+ * the poll that sees it: the first row to turn `authenticated` since the last read takes the whole
+ * catalogue with it (`loadModels` re-reads the engine's registry after `refreshProvider`). Without
+ * that, a signed-in provider's models stayed invisible until the reader pressed "Refresh models".
+ */
+export async function refreshLogins(): Promise<LoginProvider[]> {
+  const before = modelStore.get().logins
+  const answer = await providerLoginList()
+  const logins = answer.providers.filter((provider) => isOffered(provider.id))
+  patch({ logins })
+  const wasSignedIn = new Set(before.filter((provider) => provider.authenticated).map((p) => p.id))
+  if (logins.some((provider) => provider.authenticated && !wasSignedIn.has(provider.id))) {
+    await loadModels(true)
+    return modelStore.get().logins
+  }
+  return logins
+}
+
+/**
+ * Starts one sign-in; the answer is either the engine's browser address (already opened) or the
+ * account-risk warning that needs the reader's press first.
+ *
+ * `acceptRisk` comes only from that press. An answer that already reports the credential landed -
+ * a paste-code provider that finished inside the start call - re-reads the catalogue here; the
+ * ordinary browser flow answers `pending` and is picked up by `refreshLogins`' poll when it does.
+ */
+export async function startProviderLogin(
+  providerId: string,
+  acceptRisk: boolean,
+): Promise<LoginStart> {
+  const answer = await providerLoginStart(providerId, acceptRisk)
+  if (answer.status === 'authenticated') await refreshAfterWrite()
+  else await refreshLogins()
+  return answer
+}
+
+/** Answers the engine's paste-code prompt for one pending sign-in. */
+export async function submitProviderLoginCode(providerId: string, code: string): Promise<void> {
+  await providerLoginCode(providerId, code)
+  await refreshLogins()
+}
+
+/** Aborts one pending sign-in. */
+export async function cancelProviderLogin(providerId: string): Promise<void> {
+  await providerLoginCancel(providerId)
+  await refreshLogins()
+}
+
+/** Disconnects one stored account; the provider's own sign-out hook runs in the engine. */
+export async function disconnectProviderAccount(
+  providerId: string,
+  credentialId: number,
+): Promise<void> {
+  await providerLogout(providerId, credentialId)
   await refreshAfterWrite()
 }
 

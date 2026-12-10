@@ -5,10 +5,23 @@ import * as htmlFormData from '@oh-my-pi/pi-coding-agent/tools/html-form/data'
 import { type ChoiceField, parseHtmlForm } from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
 
 import { formResponseData, wireForm } from './ui-form.ts'
+import type { HtmlFormData, HtmlFormValue } from './sdk.ts'
 
 /** The two value rules the engine owns, wired the way `sdk.ts` wires them. */
 const isArrayChoice = htmlFormData.isArrayChoice
 const textValue = htmlFormData.textValue
+
+/**
+ * Form data as the wire carries it: keys and values.
+ *
+ * The engine opens a form with a null-prototype object so a control named `__proto__` stays an
+ * ordinary key, while this host composes an answer by spreading that into a plain one. Neither
+ * shape is visible to the desktop - both are JSON objects - so an assertion compares the values, and
+ * this keeps a prototype difference from reading as a behavior change.
+ */
+function wireData(data: HtmlFormData): Record<string, HtmlFormValue> {
+  return { ...data }
+}
 
 /**
  * The `ask` tool's form, from the engine's HTML to the wire and back.
@@ -94,7 +107,7 @@ test('only a self-loading picture source stays an image', () => {
 test('an answer keeps the form defaults and drops unknown controls', () => {
   const form = parseHtmlForm(FORM)
   const defaults = htmlFormData.defaultFormData(form)
-  assert.deepEqual(defaults, { store: 'sqlite', ttl: 30 })
+  assert.deepEqual(wireData(defaults), { store: 'sqlite', ttl: 30 })
 
   const data = formResponseData(
     form,
@@ -123,7 +136,7 @@ test('a value of the wrong shape for its field is dropped', () => {
     isArrayChoice,
     textValue,
   )
-  assert.deepEqual(data, defaults)
+  assert.deepEqual(wireData(data), wireData(defaults))
 })
 
 /** A checkbox group answers as an array, which is the shape the tool reports to the model. */
@@ -186,7 +199,7 @@ test('a number field reports a number and a cleared field stays cleared', () => 
      </fieldset></form>`,
   )
   const defaults = htmlFormData.defaultFormData(form)
-  assert.deepEqual(defaults, { ttl: 30, store: 'sqlite' })
+  assert.deepEqual(wireData(defaults), { ttl: 30, store: 'sqlite' })
 
   const edited = formResponseData(
     form,

@@ -9,7 +9,7 @@
 
 import * as fs from 'node:fs'
 
-import { PROTOCOL_VERSION } from '../../src/constants.ts'
+import { PROTOCOL_VERSION } from '../../src/protocol/version.ts'
 import type { HostProcess } from '../client.ts'
 import type { Report } from '../harness.ts'
 import { LINK_FIXTURE_ROOT, PLUGIN_ID, PLUGIN_VERSION } from './plugins.fixtures.ts'

@@ -1,8 +1,8 @@
 diff --git a/src/session/turn-recovery.ts b/src/session/turn-recovery.ts
-index 0dd89883811b17693eb9759e958a872400c8b1fe..b2ac0b7af425a809d750118942fbe3eb7db31223 100644
+index 41061cc6a92bcc986d2b3c214303c902b203f201..66f6a3112fa4b71ef7ca06f0d3eea4866eab6926 100644
 --- a/src/session/turn-recovery.ts
 +++ b/src/session/turn-recovery.ts
-@@ -1864,6 +1864,7 @@ export class TurnRecovery {
+@@ -1939,6 +1939,7 @@ export class TurnRecovery {
  			HTTP2_STREAM_RESET_ERROR_RE.test(errorMessage) ||
  			AIError.PYTHON_HTTP2_STREAM_RESET_PATTERN.test(errorMessage) ||
  			AIError.PYTHON_HTTP_INCOMPLETE_CHUNK_PATTERN.test(errorMessage) ||

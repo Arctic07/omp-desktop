@@ -149,7 +149,12 @@ use crate::services::log;
 /// 41 carries SDK 19.1's run lifecycle on the event wire: `agent_pause` with `yielded`/`awaiting`
 /// per stopped model loop, and an `agent_end` without `isTerminal`/`awaitingAsyncWork`. An older
 /// host sends neither, so a turn would stay open while the session waits on background work.
-pub(crate) const PROTOCOL_VERSION: u32 = 41;
+/// 42 adds the provider sign-in commands: `provider_login_list`, `provider_login_start`,
+/// `provider_login_code`, `provider_login_cancel` and `provider_logout`. Engine 19.4.10 added
+/// `google-ai-ultra`, whose only credential is an OAuth sign-in, and no desktop build before this
+/// one could call any of the engine's login flows. An older host absorbs all five frames as unknown
+/// and the page's sign-in waits on an answer nothing sends - the same silence as 13/16/17.
+pub(crate) const PROTOCOL_VERSION: u32 = 42;
 /// Connection-class commands (session state and friends) give up after this long.
 pub(crate) const CONNECT_TIMEOUT_MS: u64 = 15_000;
 /// Model catalogue reads re-hydrate provider credentials, which was measured at 3-10 s.

@@ -155,10 +155,16 @@ export async function startMockProvider(): Promise<MockProvider> {
         respondToolCall(response, body, 'write', { path: target, content: marker })
         return
       }
-      // The paused arrival (`upstream-compaction-paused`): a background job is still running when
-      // the endpoint answers with the summary, so the engine settles with an `agent_pause`
-      // (`awaiting`) instead of ending the run. The job is the first tool call; the write is the
-      // second, so a tool result precedes the summary exactly as in the terminal case.
+      // The paused arrival (`upstream-compaction-paused`): work outside the model loop is still
+      // running when the endpoint answers with the summary, so the engine settles with an
+      // `agent_pause` (`awaiting`) instead of ending the run. That work is a detached `task`
+      // child: the prompt ends in `hold`, which this provider never answers, so the child stays
+      // running while the parent's loop stops. A background `bash` job used to be the trigger -
+      // engine 19.4 removed the Bash tool's `async` argument and only an `interactive` host
+      // lifecycle lets an `&` job hold a run open (this host runs `externalHost`, as the engine's
+      // RPC and SDK hosts do), so the child agent is the wake source that still exists. The spawn
+      // is the first tool call and the write the second, so a tool result precedes the summary
+      // exactly as in the terminal case.
       if (command === 'compact-while-background' && target !== '') {
         // Count only the results this command's turn produced: the history the scenario filled
         // beforehand already carries tool results of its own.
@@ -167,7 +173,7 @@ export async function startMockProvider(): Promise<MockProvider> {
         )
         const toolResults = start < 0 ? 0 : messages.slice(start).filter(message => message.role === 'tool').length
         if (toolResults === 0) {
-          respondToolCall(response, body, 'bash', { command: 'node -e "setTimeout(()=>{},8000)"', async: true })
+          respondToolCall(response, body, 'task', { task: 'probe the workspace and hold', solutionSpace: 'probe' })
           return
         }
         if (toolResults === 1) {

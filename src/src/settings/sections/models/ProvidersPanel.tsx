@@ -10,6 +10,7 @@ import { useCopy } from '@/lib/i18n'
 import { SettingsCard, SettingsEmpty, SettingsPager, SettingsPath } from '@/settings/parts'
 import { MODELS_COPY, type ModelsCopy } from '@/settings/sections/models/copy'
 import { KeyPoolSection } from '@/settings/sections/models/KeyPoolSection'
+import { ProviderLoginSection } from '@/settings/sections/models/ProviderLoginSection'
 import { WriteNotice } from '@/settings/sections/models/panel-state'
 import { applyProviderKeys, clearProviderKey, modelStore } from '@/state/model-store'
 import { useStoreSelector } from '@/state/store'
@@ -444,6 +445,10 @@ export default function ProvidersPanel() {
         totalLabel={copy.pagerTotal}
         onPage={setPage}
       />
+
+      {/* Beside the key table, not inside it: this block has its own lead sentence and its own
+          rows, and a sign-in provider has no key to enter in the list above. */}
+      <ProviderLoginSection />
     </>
   )
 }

@@ -7,7 +7,7 @@
 
 import { readFileSync } from 'node:fs'
 
-import { PROTOCOL_VERSION } from '../src/constants.ts'
+import { PROTOCOL_VERSION } from '../src/protocol/version.ts'
 import type { HostProcess } from './client.ts'
 import type { MockProvider } from './mock-provider.ts'
 

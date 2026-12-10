@@ -16,7 +16,8 @@ import {
   OMP_DESKTOP_SMOKE_PROVIDER,
   OMP_DESKTOP_SMOKE_THINKING,
 } from '../fixtures.ts'
-import type { Scenario } from '../harness.ts'
+import type { HostProcess } from '../client.ts'
+import type { Report, Scenario } from '../harness.ts'
 
 /** The role table a `model_roles` / `model_role_set` answer carries; a refusal carries none. */
 function roleTable(response: Record<string, unknown>): Array<Record<string, unknown>> {
@@ -25,6 +26,9 @@ function roleTable(response: Record<string, unknown>): Array<Record<string, unkn
 }
 
 /** The role-table and credential scenarios, keyed the way the driver names them. */
+/** The provider engine 19.4.10 added, whose only credential is a sign-in. */
+const LOGIN_PROVIDER = 'google-ai-ultra'
+
 export const modelsScenarios: Record<string, Scenario> = {
   async roles(host, report) {
     // Roles live in the engine's own settings file, and this driver never writes one for its data
@@ -422,5 +426,71 @@ export const modelsScenarios: Record<string, Scenario> = {
       const exit = await host.finish()
       report.record('model-metadata.exit', exit === 0, `exit=${exit}`)
     }
+  },
+
+async 'provider-login'(host: HostProcess, report: Report) {
+    const list = await host.response(host.send({ type: 'provider_login_list' }), 60_000)
+    const providers = ((list.data as Record<string, unknown> | undefined)?.providers ?? []) as Array<
+      Record<string, unknown>
+    >
+    report.record(
+      'login.list',
+      list.success === true && providers.length > 0,
+      `${providers.length} login provider(s)`,
+    )
+    const row = providers.find(candidate => candidate.id === LOGIN_PROVIDER)
+    report.record(
+      'login.googleRow',
+      row !== undefined && typeof row.name === 'string' && typeof row.status === 'string',
+      JSON.stringify(row ?? {}).slice(0, 200),
+    )
+    // Every row carries the attempt state and the account list, whatever the provider.
+    report.record(
+      'login.rowShape',
+      providers.every(
+        candidate =>
+          typeof candidate.id === 'string' &&
+          typeof candidate.authenticated === 'boolean' &&
+          typeof candidate.awaitingCode === 'boolean' &&
+          Array.isArray(candidate.accounts),
+      ),
+      JSON.stringify(providers.map(candidate => candidate.id)),
+    )
+
+    const unknown = host.send({ type: 'provider_login_start', providerId: 'no-such-login-provider' })
+    const refused = await host.response(unknown, 30_000)
+    report.record(
+      'login.unknownProviderRefused',
+      refused.success === false && String(refused.error ?? '').includes('Unknown OAuth provider'),
+      JSON.stringify(refused).slice(0, 200),
+    )
+
+    const stray = host.send({ type: 'provider_login_code', providerId: LOGIN_PROVIDER, code: 'unasked' })
+    const strayAnswer = await host.response(stray, 30_000)
+    report.record(
+      'login.codeWithoutAttempt',
+      strayAnswer.success === false,
+      JSON.stringify(strayAnswer).slice(0, 200),
+    )
+
+    const emptyCancel = host.send({ type: 'provider_login_cancel', providerId: LOGIN_PROVIDER })
+    const cancelAnswer = await host.response(emptyCancel, 30_000)
+    report.record(
+      'login.cancelIdle',
+      cancelAnswer.success === true &&
+        (cancelAnswer.data as Record<string, unknown> | undefined)?.status === 'idle',
+      JSON.stringify(cancelAnswer.data ?? cancelAnswer).slice(0, 120),
+    )
+
+    const noAccount = host.send({ type: 'provider_logout', providerId: LOGIN_PROVIDER, credentialId: 7 })
+    const logoutAnswer = await host.response(noAccount, 60_000)
+    // Nothing is stored for this provider in the fixture root, so the engine refuses the row
+    // instead of reporting a disconnect that removed nothing.
+    report.record(
+      'login.logoutUnknownAccount',
+      logoutAnswer.success === false,
+      JSON.stringify(logoutAnswer).slice(0, 200),
+    )
+    return { providers: providers.length, googleRow: row !== undefined }
   },
 }

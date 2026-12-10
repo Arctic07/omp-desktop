@@ -15,6 +15,7 @@ pub(crate) mod plugin_pages;
 pub(crate) mod plugin_process;
 pub(crate) mod plugins;
 pub(crate) mod presence;
+pub(crate) mod provider_login;
 pub(crate) mod providers;
 pub(crate) mod runtime;
 pub(crate) mod sessions;

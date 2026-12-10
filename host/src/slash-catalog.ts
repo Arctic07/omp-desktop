@@ -70,6 +70,12 @@ export const UI_SURFACE: Readonly<Record<string, string>> = {
   clear: 'a new conversation in the same workspace',
   delete: 'the workspace rail’s conversation menu',
   omfg: 'the TTSR rule editor is a terminal overlay; no desktop editor yet',
+  // The engine's saved-secret manager (list, add, remove). The composer already protects a pasted
+  // secret through the same engine storage, but naming and removing saved IDs is a terminal flow.
+  secrets: 'saved secret IDs are managed in the engine’s terminal; the desktop has no manager yet',
+  // The prompt scheduler is engine session state (`scheduledPrompts`); the terminal is where one is
+  // added, listed and cancelled. The desktop has no surface that adds one.
+  schedule: 'scheduled prompts are added and cancelled from the engine’s terminal; the desktop has no scheduling surface yet',
   // The engine's picker of this session's `local://` files, edited in `$VISUAL`/`$EDITOR`. The
   // desktop has no editor for that namespace: plan mode's own file is reported in the mode panel
   // (`local://PLAN.md`) and written by the engine, and every other `local://` file is read by the

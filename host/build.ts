@@ -25,8 +25,9 @@ import * as path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 
-import { HOST_VERSION, PROTOCOL_VERSION } from './src/constants.ts'
-import { BUNDLE_DIRNAME, type BundleFile, type BundleManifest, PLATFORM_TAG, resolvePackage } from './scripts/packages.ts'
+import { HOST_VERSION } from './src/constants.ts'
+import { PROTOCOL_VERSION } from './src/protocol/version.ts'
+import { BUNDLE_DIRNAME, type BundleFile, type BundleManifest, PLATFORM_TAG, addonFiles, resolvePackage } from './scripts/packages.ts'
 
 const hostDir = import.meta.dir
 const repoRoot = path.resolve(hostDir, '..')
@@ -188,15 +189,6 @@ function materializeTree(): { treeRoot: string; codingAgent: string; natives: st
   return { treeRoot: treeDir, codingAgent, natives, entrypoint: path.join(treeSource, 'main.ts') }
 }
 
-/** Filenames to ship for this build host, mirroring the loader's own `getAddonFilenames()`. */
-function addonFilenames(): string[] {
-  if (process.arch !== 'x64') return [`pi_natives.${PLATFORM_TAG}.node`]
-  return [
-    `pi_natives.${PLATFORM_TAG}-modern.node`,
-    `pi_natives.${PLATFORM_TAG}-baseline.node`,
-  ]
-}
-
 /** One published addon this build host ships, read and release-stamp-checked. */
 interface AddonSource {
   readonly filename: string
@@ -223,10 +215,8 @@ async function verifiedAddonSources(natives: string): Promise<AddonSource[]> {
   }
 
   const files: AddonSource[] = []
-  for (const filename of addonFilenames()) {
-    const source = path.join(leaf, filename)
-    if (!fs.existsSync(source)) continue
-    const bytes = fs.readFileSync(source)
+  for (const filename of addonFiles(leaf)) {
+    const bytes = fs.readFileSync(path.join(leaf, filename))
     if (!sentinel.containsVersionStamp(bytes, version)) {
       throw new Error(`${filename} does not carry the @oh-my-pi/pi-natives@${version} release stamp`)
     }
@@ -262,9 +252,44 @@ interface BuildInputs {
   readonly buildEntrypoint: string
   readonly natives: string
   readonly sdkVersion: string
+  readonly runtimeFloor: string | undefined
   readonly docsPayload: string
   readonly userAgent: string
   readonly legacy: { createLegacyPiVirtualModulePlugin: () => Promise<BunPlugin> }
+}
+
+/**
+ * The bun floor the SDK declares, read from the installed package's own `engines.bun`.
+ *
+ * An SDK that declares none answers `undefined`; the floor is never restated here, because a
+ * hand-copied minimum drifts from the package that enforces it.
+ */
+function readRuntimeFloor(pkg: object): string | undefined {
+  const engines = 'engines' in pkg ? (pkg as { engines?: unknown }).engines : undefined
+  if (typeof engines !== 'object' || engines === null || !('bun' in engines)) return undefined
+  const bun = (engines as { bun?: unknown }).bun
+  return typeof bun === 'string' ? bun : undefined
+}
+
+/**
+ * What a runtime below the SDK's floor actually costs, measured on the shipped artifact shape.
+ *
+ * The shipped `bun.exe` is the build runtime itself, so the check below decides what every install
+ * starts on. On bun 1.3.14 (below `>=1.4.4`) a fresh data root could not boot at all: pi-utils
+ * 19.4's `initializeSqliteSchema` runs its DDL once under `PRAGMA query_only` to keep a start off
+ * the write lock, and the older runtime prepared the whole script first, so `CREATE INDEX … ON
+ * cache` failed on the table statement 1 had not yet created (`no such table: main.cache`) - an
+ * error that is not `SQLITE_READONLY`, so the engine's own `BEGIN IMMEDIATE` retry never ran. The
+ * same script and the same code start cleanly on 1.4.5, which reports the read-only failure the
+ * retry is written for.
+ */
+function requireRuntimeFloor(runtimeFloor: string | undefined): void {
+  if (runtimeFloor === undefined) return
+  if (Bun.semver.satisfies(Bun.version, runtimeFloor, { includePrerelease: true })) return
+  throw new Error(
+    `the build runtime is bun ${Bun.version}, below the SDK's engines.bun floor (${runtimeFloor}); ` +
+      'that runtime is what the bundle ships as bun.exe',
+  )
 }
 
 /**
@@ -282,6 +307,7 @@ async function prepareBuildInputs(): Promise<BuildInputs> {
     throw new Error(`${installedCodingAgent}/package.json has no string version`)
   }
   const sdkVersion = pkg.version
+  const runtimeFloor = readRuntimeFloor(pkg)
 
   const scriptUrl = (name: string): string => pathToFileURL(path.join(codingAgent, 'scripts', name)).href
   // Dynamic imports are required: the pipeline scripts must be loaded THROUGH the input tree so
@@ -303,6 +329,7 @@ async function prepareBuildInputs(): Promise<BuildInputs> {
     buildEntrypoint,
     natives,
     sdkVersion,
+    runtimeFloor,
     docsPayload: docsPayload.payload,
     userAgent: utils.USER_AGENT,
     legacy,
@@ -336,6 +363,7 @@ async function bundle(): Promise<void> {
   if (!path.basename(process.execPath).toLowerCase().startsWith('bun')) {
     throw new Error(`the build runtime is ${process.execPath}; only a bun executable can be shipped as the runtime`)
   }
+  requireRuntimeFloor(inputs.runtimeFloor)
 
   fs.rmSync(BUNDLE_DIR, { recursive: true, force: true })
   fs.mkdirSync(BUNDLE_DIR, { recursive: true })

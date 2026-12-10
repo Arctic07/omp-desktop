@@ -126,12 +126,14 @@ export const upstreamCompactionScenarios: Record<string, Scenario> = {
   },
 
   /**
-   * The same arrival while the engine is paused for background work.
+   * The same arrival while the engine is paused for work outside its model loop.
    *
-   * A running job makes the settle a scheduling pause (`agent_pause` with `yielded` and
-   * `awaiting`), and the job's own report resumes the run. Adopting on that pause is what keeps
-   * the wake from re-sending the history the endpoint just refused; the engine owns the
-   * continuation there, so the host must not add its resume nudge beside it.
+   * A detached `task` child still running makes the settle a scheduling pause (`agent_pause` with
+   * `yielded` and `awaiting`), and the child's own report would resume the run. Adopting on that
+   * pause is what keeps the wake from re-sending the history the endpoint just refused; the engine
+   * owns the continuation there, so the host must not add its resume nudge beside it. The child's
+   * prompt is held forever, so this arrival never resumes: the assertion is the paused branch's own
+   * notice plus the committed compaction, not an ending that follows it.
    */
   async 'upstream-compaction-paused'(host, report, provider) {
     fs.mkdirSync(workspace, { recursive: true })
@@ -159,7 +161,7 @@ export const upstreamCompactionScenarios: Record<string, Scenario> = {
     )
     report.record('paused.ack', ack.success === true, JSON.stringify(ack.data ?? ack).slice(0, 200))
 
-    // The summary lands while the job is still running: the model loop stops as a pause, not as
+    // The summary lands while the child is still running: the model loop stops as a pause, not as
     // the run's ending.
     await host.waitFor(
       'agent_pause',
@@ -178,13 +180,16 @@ export const upstreamCompactionScenarios: Record<string, Scenario> = {
       JSON.stringify(paused ?? {}).slice(0, 200),
     )
 
-    // The adoption starts on that pause; the job's report then resumes the run, so the file is
-    // read after the run's own ending, which follows it.
+    // The adoption runs on that pause and states its own branch: the summary is this context and
+    // the pending work continues the turn, so the host adds no nudge of its own. Waiting for that
+    // notice is the settle point - the held child never reports, so no ending follows.
     await host.waitFor(
-      'agent_end',
+      'notice',
       frame =>
-        frame.sessionId === sessionId && host.of('agent_end').indexOf(frame) >= endingsBefore,
-      180_000,
+        frame.sessionId === sessionId &&
+        typeof frame.message === 'string' &&
+        frame.message.includes('the pending background work continues the turn'),
+      120_000,
     )
 
     const entries = compactions(sessionFile)

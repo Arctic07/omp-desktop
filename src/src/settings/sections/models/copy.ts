@@ -88,6 +88,30 @@ export interface ModelsCopy {
   providerModelsTitle: string
   providerModelsEmpty: string
   modelsLabel: string
+
+  /** The sign-in card: providers whose credential is an engine-side OAuth login, not a key. */
+  loginLead: string
+  loginSignIn: string
+  loginAccept: string
+  loginCancel: string
+  loginWaiting: (name: string) => string
+  loginCodeLabel: string
+  loginCodeHint: string
+  loginSubmitCode: string
+  loginOpenManually: string
+  loginSignedIn: string
+  loginPending: string
+  loginAvailable: string
+  loginUnavailable: string
+  loginFailed: string
+  loginDisconnect: string
+  loginStarted: string
+  loginDisconnected: string
+  loginSignInAgain: string
+  loginFilterLabel: string
+  loginFilterPlaceholder: string
+  loginNoMatch: string
+  loginPagerLabel: string
   modelContextShort: string
   modelOutputShort: string
   modelImagesShort: string
@@ -239,6 +263,30 @@ export const MODELS_COPY: Localized<ModelsCopy> = {
     modelOutputShort: 'output',
     modelImagesShort: 'images',
 
+    loginLead:
+      'A provider whose credential is an account sign-in lists its stored accounts here; the sign-in runs in the engine and completes in the browser.',
+    loginSignIn: 'Sign in',
+    loginAccept: 'Accept and sign in',
+    loginCancel: 'Cancel',
+    loginWaiting: (name) => `Waiting for the browser to finish signing in to ${name}.`,
+    loginCodeLabel: 'Authorization code',
+    loginCodeHint: 'Paste the code or the whole redirect URL from the browser',
+    loginSubmitCode: 'Submit code',
+    loginOpenManually: 'Open this address in the browser:',
+    loginSignedIn: 'Signed in',
+    loginPending: 'Waiting',
+    loginAvailable: 'Not signed in',
+    loginUnavailable: 'Unavailable',
+    loginFailed: 'Sign-in failed',
+    loginDisconnect: 'Disconnect',
+    loginStarted: 'Sign-in started',
+    loginDisconnected: 'Account disconnected',
+    loginSignInAgain: 'Sign in again',
+    loginFilterLabel: 'Filter sign-in providers',
+    loginFilterPlaceholder: 'Filter by provider or account',
+    loginNoMatch: 'No matching sign-in providers.',
+    loginPagerLabel: 'Sign-in provider paging',
+
     customLead:
       'Providers you define here are written to the engine model configuration (`models.yml`); the host reads it when it refreshes its model catalog.',
     customEmpty: 'No custom provider yet.',
@@ -384,6 +432,29 @@ export const MODELS_COPY: Localized<ModelsCopy> = {
     modelContextShort: '上下文',
     modelOutputShort: '输出',
     modelImagesShort: '图片',
+
+    loginLead: '以账号登录作为凭据的供应商在此列出已保存的账号；登录由引擎执行，在浏览器里完成。',
+    loginSignIn: '登录',
+    loginAccept: '接受并登录',
+    loginCancel: '取消',
+    loginWaiting: (name) => `等待浏览器完成「${name}」的登录。`,
+    loginCodeLabel: '授权码',
+    loginCodeHint: '粘贴浏览器中的授权码或完整跳转地址',
+    loginSubmitCode: '提交授权码',
+    loginOpenManually: '在浏览器中打开此地址：',
+    loginSignedIn: '已登录',
+    loginPending: '等待中',
+    loginAvailable: '未登录',
+    loginUnavailable: '不可用',
+    loginFailed: '登录失败',
+    loginDisconnect: '断开',
+    loginStarted: '已开始登录',
+    loginDisconnected: '账号已断开',
+    loginSignInAgain: '重新登录',
+    loginFilterLabel: '筛选可登录供应商',
+    loginFilterPlaceholder: '按供应商或账号筛选',
+    loginNoMatch: '没有匹配的可登录供应商。',
+    loginPagerLabel: '可登录供应商分页',
 
     customLead: '在这里定义的供应商会写入引擎的模型配置（`models.yml`），宿主刷新模型目录时读取。',
     customEmpty: '还没有自定义供应商。',

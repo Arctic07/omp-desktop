@@ -19,6 +19,8 @@ use crate::models::agent::{EngineExitReason, EngineModel, ModelRoleRow, RuntimeE
 use crate::services::host_bin;
 use crate::services::log;
 
+mod provider_login;
+
 use super::super::owner;
 use super::super::protocol::FrameLimits;
 use super::super::{

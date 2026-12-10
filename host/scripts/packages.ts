@@ -33,6 +33,22 @@ export function resolvePackage(fromDir: string, name: string): string {
 }
 
 /**
+ * The addon files the platform leaf package publishes for this build host.
+ *
+ * A leaf is resolved for this host's platform already, so what it ships *is* the set the loader may
+ * open; the names are read from the package instead of restated. They carried CPU variants
+ * (`-modern` / `-baseline`) through 19.3.0 and are one `pi_natives.<tag>.node` since 19.4, which is
+ * why every caller asks this function rather than naming a file: a hand copy made `pnpm
+ * host:install` ship no addon at all and the artifact check point at a release that no longer
+ * published that name.
+ */
+export function addonFiles(leaf: string): string[] {
+  const files = fs.readdirSync(leaf).filter(name => name.startsWith('pi_natives.') && name.endsWith('.node'))
+  if (files.length === 0) throw new Error(`${leaf} publishes no pi_natives.*.node`)
+  return files.sort()
+}
+
+/**
  * The shipped bundle's directory name and manifest shape.
  *
  * One home for both sides: `build.ts` writes the manifest and `provenance.ts` verifies it, and the

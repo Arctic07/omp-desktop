@@ -12,7 +12,7 @@
  */
 
 import { spawn } from 'node:child_process'
-import { PROTOCOL_VERSION } from '../src/constants.ts'
+import { PROTOCOL_VERSION } from '../src/protocol/version.ts'
 import { sessionIdFor } from '../src/store.ts'
 import * as fs from 'node:fs'
 import * as os from 'node:os'

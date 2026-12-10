@@ -140,14 +140,17 @@ declare global {
   }
 
   /**
-   * Version comparison, the engine's own rule for plugin updates.
+   * Version comparison, the engine's own rule for plugin updates, and range membership.
    *
    * `marketplace/manager.ts` treats `order(catalog, installed) > 0` as an update and falls back to
    * inequality when a tag cannot be parsed; `order` throws for such a tag, which is the signal the
-   * fallback keys on. `plugins-updates.ts` reuses it so both answers agree.
+   * fallback keys on. `plugins-updates.ts` reuses it so both answers agree. `satisfies` answers the
+   * other question `build.ts` asks - whether the build runtime meets the SDK's `engines.bun` - so
+   * the floor is read from the installed package rather than written down twice.
    */
   interface BunSemver {
     order(left: string, right: string): number
+    satisfies(version: string, range: string, options?: { includePrerelease?: boolean }): boolean
   }
 
   interface BunStatic {

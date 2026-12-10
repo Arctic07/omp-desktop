@@ -52,7 +52,7 @@ fn main() {
 fn check_shipped_host(root: &str) {
     for path in [
         "binaries/bundle",
-        "../host/src/constants.ts",
+        "../host/src/protocol/version.ts",
         "../host/package.json",
         "src/services/runtime/mod.rs",
     ] {
@@ -70,10 +70,10 @@ fn check_shipped_host(root: &str) {
     )
     .expect("the engine bundle's protocol is a u32");
     let from_host = protocol_in(
-        &read(base, "../host/src/constants.ts"),
+        &read(base, "../host/src/protocol/version.ts"),
         "export const PROTOCOL_VERSION = ",
     )
-    .unwrap_or_else(|| panic!("host/src/constants.ts states no PROTOCOL_VERSION"));
+    .unwrap_or_else(|| panic!("host/src/protocol/version.ts states no PROTOCOL_VERSION"));
     let from_desktop = protocol_in(
         &read(base, "src/services/runtime/mod.rs"),
         "PROTOCOL_VERSION: u32 = ",

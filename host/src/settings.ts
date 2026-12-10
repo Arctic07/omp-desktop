@@ -20,7 +20,10 @@
  * happens to a filling context, and these are the three answers it has.
  */
 
-import { DEFAULT_COMPACTION_METHOD_ORDER, resolveCompactionMethodOrder } from '@oh-my-pi/pi-coding-agent/session/compaction-methods'
+import {
+  DEFAULT_COMPACTION_METHOD_ORDER,
+  resolveCompactionMethodOrder,
+} from '@oh-my-pi/pi-coding-agent/session/compaction/registry'
 import {
   cfgCompactionEnabled,
   cfgCompactionIdleEnabled,

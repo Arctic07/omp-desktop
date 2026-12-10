@@ -336,20 +336,20 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @oh-my-pi/omp-stats@19.3.0 and 8 more
+## @oh-my-pi/omp-stats@19.4.10 and 8 more
 
 Declared license: MIT
 
 Also applies to:
 
-- `@oh-my-pi/omptype@19.3.0`
-- `@oh-my-pi/pi-catalog@19.3.0`
-- `@oh-my-pi/pi-mnemopi@19.3.0`
-- `@oh-my-pi/pi-natives-win32-x64@19.3.0`
-- `@oh-my-pi/pi-natives@19.3.0`
-- `@oh-my-pi/pi-utils@19.3.0`
-- `@oh-my-pi/pi-wire@19.3.0`
-- `@oh-my-pi/snapcompact@19.3.0`
+- `@oh-my-pi/omptype@19.4.10`
+- `@oh-my-pi/pi-catalog@19.4.10`
+- `@oh-my-pi/pi-mnemopi@19.4.10`
+- `@oh-my-pi/pi-natives-win32-x64@19.4.10`
+- `@oh-my-pi/pi-natives@19.4.10`
+- `@oh-my-pi/pi-utils@19.4.10`
+- `@oh-my-pi/pi-wire@19.4.10`
+- `@oh-my-pi/snapcompact@19.4.10`
 
 ```text
 MIT License
@@ -376,15 +376,14 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## @oh-my-pi/pi-agent-core@19.3.0 and 3 more
+## @oh-my-pi/pi-agent-core@19.4.10 and 2 more
 
 Declared license: MIT
 
 Also applies to:
 
-- `@oh-my-pi/pi-ai@19.3.0`
-- `@oh-my-pi/pi-coding-agent@19.3.0`
-- `@oh-my-pi/pi-tui@19.3.0`
+- `@oh-my-pi/pi-coding-agent@19.4.10`
+- `@oh-my-pi/pi-tui@19.4.10`
 
 ```text
 MIT License
@@ -410,6 +409,43 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+## @oh-my-pi/pi-ai@19.4.10
+
+Declared license: MIT
+
+```text
+MIT License
+
+Copyright (c) 2025 Mario Zechner
+Copyright (c) 2025-2026 Can Bölük
+Copyright (c) 2026 Stencil Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+---
+
+Notice for forks: the Google AI Ultra plan sign-in (`google-ai-ultra`) uses a
+Google OAuth client approved for omp alone. Forks and redistributions must
+register their own Google OAuth client and replace omp's client ID and secret
+(packages/ai/src/registry/oauth/google-ai-ultra.ts); they may not use omp's.
 ```
 
 ## @opentelemetry/api@1.10.0 and 15 more
@@ -7629,6 +7665,26 @@ Declared license: ISC
 
 ```text
 Copyright (c) 2015, Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any purpose
+with or without fee is hereby granted, provided that the above copyright notice
+and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
+REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND
+FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
+INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS
+OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER
+TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF
+THIS SOFTWARE.
+```
+
+## yaml@2.9.1
+
+Declared license: ISC
+
+```text
+Copyright Eemeli Aro <eemeli@gmail.com>
 
 Permission to use, copy, modify, and/or distribute this software for any purpose
 with or without fee is hereby granted, provided that the above copyright notice

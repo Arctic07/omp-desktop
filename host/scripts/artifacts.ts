@@ -12,7 +12,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 
 import { verifyBundleProvenance } from './provenance.ts'
-import { BUNDLE_DIRNAME, type BundleManifest, PLATFORM_TAG, resolvePackage } from './packages.ts'
+import { BUNDLE_DIRNAME, type BundleManifest, PLATFORM_TAG, addonFiles, resolvePackage } from './packages.ts'
 
 const repoRoot = path.resolve(import.meta.dir, '..', '..')
 const evidenceDir = path.join(repoRoot, 'host', 'evidence')
@@ -96,21 +96,29 @@ const dist = describeBundle(distBundle)
 const installed = describeBundle(installedBundle)
 const provenance = verifyBundleProvenance(repoRoot)
 // The addon is resolved the way the build resolves it: from the installed coding agent down to
-// the platform leaf. Globbing `.pnpm` picked whichever version directory the filesystem listed
-// first, so after an upgrade that left an unpruned old tree the check reported the previous
-// version's file while the bundle carried the new one (2026-11-09).
+// the platform leaf, and then to the files that leaf publishes (`packages.ts::addonFiles`).
+// Globbing `.pnpm` picked whichever version directory the filesystem listed first, so after an
+// upgrade that left an unpruned old tree the check reported the previous version's file while the
+// bundle carried the new one (2026-11-09); naming one variant by hand broke the same check for the
+// release that dropped the variant names.
 const installedCodingAgent = resolvePackage(repoRoot, '@oh-my-pi/pi-coding-agent')
 const natives = resolvePackage(installedCodingAgent, '@oh-my-pi/pi-natives')
-const addonSource = path.join(
-  resolvePackage(natives, `@oh-my-pi/pi-natives-${PLATFORM_TAG}`),
-  `pi_natives.${PLATFORM_TAG}-baseline.node`,
-)
-// The bundle ships the addon as a plain file beside `host.js`; compare that file with the published
-// leaf directly. The old per-version extraction cache belonged to the compiled layout, which no
-// longer exists.
-const addonFile = path.basename(addonSource)
-const addonDigest = createHash('sha256').update(fs.readFileSync(addonSource)).digest('hex')
-const shippedAddon = installed?.files.find(file => file.file === addonFile)
+const leaf = resolvePackage(natives, `@oh-my-pi/pi-natives-${PLATFORM_TAG}`)
+const addonSources = addonFiles(leaf).map(file => {
+  const source = path.join(leaf, file)
+  return { file, bytes: fs.statSync(source).size, sha256: createHash('sha256').update(fs.readFileSync(source)).digest('hex') }
+})
+const missingAddons = addonSources.filter(source => installed?.files.find(file => file.file === source.file) === undefined)
+const shippedAddons = addonSources.map(source => {
+  const shipped = installed?.files.find(file => file.file === source.file)
+  return {
+    sourceFile: path.relative(repoRoot, path.join(leaf, source.file)),
+    sourceBytes: source.bytes,
+    bundleFile: shipped?.file ?? null,
+    bundleBytes: shipped?.bytes ?? null,
+    identical: shipped !== undefined && shipped.sha256 === source.sha256,
+  }
+})
 
 const report = {
   at: new Date().toISOString(),
@@ -118,13 +126,7 @@ const report = {
   installed,
   installedMatchesDist: sameBundle(dist, installed),
   provenance,
-  addon: {
-    sourceFile: path.relative(repoRoot, addonSource),
-    sourceBytes: fs.statSync(addonSource).size,
-    bundleFile: shippedAddon?.file ?? null,
-    bundleBytes: shippedAddon?.bytes ?? null,
-    identical: shippedAddon !== undefined && shippedAddon.sha256 === addonDigest,
-  },
+  addons: shippedAddons,
   startup: startups(),
 }
 
@@ -140,6 +142,13 @@ else failed.push(...installed.files.filter(file => !file.ok).map(file => `instal
 if (!sameBundle(dist, installed)) failed.push('installed bundle is not the bundle host/dist built')
 if (provenance === null) failed.push('bundle provenance: no bundle at host/dist/bundle')
 else failed.push(...provenance.checks.filter(entry => !entry.ok).map(entry => `bundle/${entry.name}: ${entry.detail}`))
+if (missingAddons.length > 0) failed.push(`addon: the installed bundle ships none of ${addonSources.map(source => source.file).join(', ')}`)
+else
+  failed.push(
+    ...shippedAddons
+      .filter(addon => !addon.identical)
+      .map(addon => `addon/${addon.bundleFile ?? addon.sourceFile}: bytes or sha256 differ from the published leaf`),
+  )
 if (failed.length > 0) {
   for (const line of failed) console.error(`FAIL ${line}`)
   process.exitCode = 1

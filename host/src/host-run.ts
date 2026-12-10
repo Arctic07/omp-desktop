@@ -9,13 +9,15 @@
  */
 
 import { bootServices } from './boot.ts'
-import { HOST_VERSION, MAX_FRAME_BYTES, MAX_REASSEMBLED_BYTES, PROTOCOL_VERSION } from './constants.ts'
+import { HOST_VERSION, MAX_FRAME_BYTES, MAX_REASSEMBLED_BYTES } from './constants.ts'
+import { PROTOCOL_VERSION } from './protocol/version.ts'
 import { Dispatcher } from './dispatch.ts'
 import { EnvPinError, pinEnv } from './env.ts'
 import { fatal } from './host-fatal.ts'
 import { retireSeededSkills } from './legacy-skills.ts'
 import { SessionRegistry } from './sessions.ts'
 import { ChunkReassembler, LineScanner, oversizedLineRequestId } from './protocol/frames.ts'
+import { forgetLogins } from './provider-login.ts'
 import { logLine, sanitizeMessage } from './log.ts'
 import { FrameWriter } from './outbound.ts'
 import { ERROR_CODES } from './protocol/errors.ts'
@@ -133,6 +135,9 @@ export async function runHost(argv: readonly string[]): Promise<void> {
     // The sweep is the only timer this process owns, and it walks the registry: stopped first, so a
     // tick cannot land in the middle of `disposeAll` (`silence-sweep.ts` states the release point).
     stopSilenceSweep?.()
+    // A sign-in waiting on its browser callback is aborted here: its flow owns a loopback server and
+    // a pending prompt, and this process is about to leave (`provider-login.ts`).
+    forgetLogins()
     try {
       await registry.disposeAll(reason)
     } catch (error) {

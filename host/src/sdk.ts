@@ -35,6 +35,8 @@ import type { generateCommitMessage } from '@oh-my-pi/pi-coding-agent/utils/comm
 import type { completeSimple, SqliteAuthCredentialStore } from '@oh-my-pi/pi-ai'
 import type { defaultFormData, isArrayChoice, textValue } from '@oh-my-pi/pi-coding-agent/tools/html-form/data'
 import type { parseHtmlForm } from '@oh-my-pi/pi-coding-agent/tools/html-form/parse'
+import type { getOAuthCredentialProvider, getOAuthProviders, isLoginListed, loginRiskWarning } from '@oh-my-pi/pi-ai/oauth'
+import type { listLogoutAccounts, logoutCredential } from '@oh-my-pi/pi-coding-agent/slash-commands/helpers/logout'
 import type { formatModelRoleAlias, getKnownRoleIds, getRoleInfo, roleCandidatePool } from '@oh-my-pi/pi-coding-agent/config/model-roles'
 import type { getModelMatchPreferences, pickDefaultAvailableModel, resolveAllowedModels, resolveModelRoleValue } from '@oh-my-pi/pi-coding-agent/config/model-resolver'
 import type { MCPServer as EngineMcpServer } from '@oh-my-pi/pi-coding-agent/capability/mcp'
@@ -537,6 +539,26 @@ export interface SdkBundle {
    * rather than being restated here.
    */
   readonly autoContinuePrompt: string
+  /**
+   * OAuth sign-in, as the engine's own login surface: the providers it offers, which of them a
+   * login picker lists, the account-risk wording a new login must be accepted under, and the
+   * stored account's own provider id.
+   *
+   * The desktop's Providers page drives the same entry point the engine's terminal and RPC hosts
+   * call (`host/src/provider-login.ts`), so no flow, provider name or warning is restated here.
+   */
+  readonly oauthProviders: typeof getOAuthProviders
+  readonly isLoginListed: typeof isLoginListed
+  readonly loginRiskWarning: typeof loginRiskWarning
+  readonly getOAuthCredentialProvider: typeof getOAuthCredentialProvider
+  /**
+   * The engine's own `/logout`: the accounts one provider holds, and removing one.
+   *
+   * `logoutCredential` runs the provider's sign-out hook (Google's revokes the grant), so the
+   * disconnect this page offers is the same act the terminal's `/logout` performs.
+   */
+  readonly listLogoutAccounts: typeof listLogoutAccounts
+  readonly logoutCredential: typeof logoutCredential
 }
 
 /**
@@ -564,7 +586,6 @@ export async function handOffCompiledWorkerSelector(argv: readonly string[]): Pr
 /** The text-attribute helpers an {@link ExtensionTheme} adds over pi-tui's theme. */
 interface ThemeTextHelpers {
   readonly bold: (text: string) => string
-  readonly italic: (text: string) => string
   readonly underline: (text: string) => string
   readonly strikethrough: (text: string) => string
   readonly inverse: (text: string) => string
@@ -576,7 +597,6 @@ type ThemeHelperName = keyof ThemeTextHelpers
 function themeHelperName(property: string): ThemeHelperName | undefined {
   switch (property) {
     case 'bold':
-    case 'italic':
     case 'underline':
     case 'strikethrough':
     case 'inverse':
@@ -590,26 +610,31 @@ function themeHelperName(property: string): ThemeHelperName | undefined {
 const extensionThemes = new WeakMap<Theme, ExtensionTheme>()
 
 /**
- * `theme` as extensions receive it: pi-tui's theme with the five text-attribute helpers extension
+ * `theme` as extensions receive it: pi-tui's theme with the text-attribute helpers extension
  * renderers style text with.
  *
  * This is the engine's own facade over the engine's own theme (`ui/extensions/render-output.tsx`
- * `extensionTheme`), rebuilt here because that module is not part of the public surface. The
- * Proxy is how members are laid over a class instance's prototype methods, and the cast is the
- * engine's own.
+ * `extensionTheme`), rebuilt here because that module is not part of the public surface. `italic`
+ * has no pi-tui attribute helper of its own and is the theme's `em` style, exactly as the engine
+ * builds it. The Proxy is how members are laid over a class instance's prototype methods, and the
+ * cast is the engine's own.
  */
 function extensionTheme(theme: Theme, helpers: ThemeTextHelpers): ExtensionTheme {
   const cached = extensionThemes.get(theme)
   if (cached !== undefined) return cached
+  const italic = (text: string): string => theme.style('em', text)
   const facade = new Proxy(theme, {
     get(target, property) {
+      if (property === 'italic') return italic
       const helper = typeof property === 'string' ? themeHelperName(property) : undefined
       if (helper !== undefined) return helpers[helper]
       const value = Reflect.get(target, property, target)
       return typeof value === 'function' ? value.bind(target) : value
     },
     has: (target, property) =>
-      (typeof property === 'string' && themeHelperName(property) !== undefined) || Reflect.has(target, property),
+      property === 'italic' ||
+      (typeof property === 'string' && themeHelperName(property) !== undefined) ||
+      Reflect.has(target, property),
   }) as ExtensionTheme
   extensionThemes.set(theme, facade)
   return facade
@@ -707,6 +732,10 @@ export async function loadSdk(): Promise<SdkBundle> {
   const htmlFormData = await import('@oh-my-pi/pi-coding-agent/tools/html-form/data')
   const piTui = await import('@oh-my-pi/pi-tui/theme/runtime')
   const piTuiText = await import('@oh-my-pi/pi-tui/theme/theme')
+  // The OAuth login surface, and the engine's own `/logout` helper over the same store: the
+  // desktop's getProviders page drives these rather than writing a flow of its own.
+  const oauth = await import('@oh-my-pi/pi-ai/oauth')
+  const logout = await import('@oh-my-pi/pi-coding-agent/slash-commands/helpers/logout')
 
 
   return {
@@ -830,6 +859,12 @@ export async function loadSdk(): Promise<SdkBundle> {
     subagentEventChannel: task.TASK_SUBAGENT_EVENT_CHANNEL,
     asyncResultMessageType: asyncDelivery.ASYNC_RESULT_MESSAGE_TYPE,
     autoContinuePrompt,
+    oauthProviders: oauth.getOAuthProviders,
+    isLoginListed: oauth.isLoginListed,
+    loginRiskWarning: oauth.loginRiskWarning,
+    getOAuthCredentialProvider: oauth.getOAuthCredentialProvider,
+    listLogoutAccounts: logout.listLogoutAccounts,
+    logoutCredential: logout.logoutCredential,
   }
 }
 

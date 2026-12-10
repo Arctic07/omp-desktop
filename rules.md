@@ -67,7 +67,7 @@ Forbidden: reimplementing plugin discovery, manifest semantics, the enablement s
 
 ### Engine protocol
 
-One host process embeds the SDK and speaks NDJSON over stdio. Frames correlate by their `id`, never by arrival order; session-scoped events and `state` carry `sessionId`; a reply reaches its requester by `id`. `PROTOCOL_VERSION` must be equal in `host/src/constants.ts` and `src-tauri/src/services/runtime/mod.rs`, and adding or removing a command *is* a protocol change that bumps it — otherwise an old artifact handshakes successfully and swallows the new command as an unknown frame. The launcher reads the packaged bundle manifest's `protocol` before spawning and refuses a mismatch (`ENGINE_PROTOCOL`).
+One host process embeds the SDK and speaks NDJSON over stdio. Frames correlate by their `id`, never by arrival order; session-scoped events and `state` carry `sessionId`; a reply reaches its requester by `id`. `PROTOCOL_VERSION` must be equal in `host/src/protocol/version.ts` and `src-tauri/src/services/runtime/mod.rs`, and adding or removing a command *is* a protocol change that bumps it — otherwise an old artifact handshakes successfully and swallows the new command as an unknown frame. The launcher reads the packaged bundle manifest's `protocol` before spawning and refuses a mismatch (`ENGINE_PROTOCOL`).
 
 - **Frame caps** (values in `host/src/constants.ts`): a physical line, logical-frame reassembly, and prompt length (host side and the real host-through-desktop path) each have a ceiling. Only host outbound frames fragment. Anything over a cap is refused explicitly (`FRAME_TOO_LARGE`, or a redacted `invalid_input`), never truncated silently.
 - **A routing id is not an engine session id.** Identify a session by the `sessionId` in the `session_open` reply (or `state.sessionFile`), never by `state.sessionId`.
@@ -347,7 +347,7 @@ Five independent axes; none substitutes for another. The current value of each l
 | --- | --- | --- |
 | `APP_VERSION` | `package.json`, `src-tauri/Cargo.toml`, `tauri.conf.json`, `host/src/constants.ts` (`HOST_VERSION`) | Any semver step; all four agree |
 | `SCHEMA_VERSION` | `src-tauri/src/services/store/schema.rs` | Increases only; each step ships its DDL, migration steps, and an upgrade test |
-| `PROTOCOL_VERSION` | `host/src/constants.ts` and `src-tauri/src/services/runtime/mod.rs` | Both sides step together when a payload field's **meaning or type** changes |
+| `PROTOCOL_VERSION` | `host/src/protocol/version.ts` and `src-tauri/src/services/runtime/mod.rs` | Both sides step together when a payload field's **meaning or type** changes |
 | `SDK_VERSION` | `host/package.json` and the bundle manifest's `sdkVersion` | An upgrade is an engine upgrade — see [Dependencies](#dependencies) and [Engine upgrade and distribution](#engine-upgrade-and-distribution) |
 | Plugin `schema_version` | `src-tauri/src/models/plugins.rs` | Steps when the plugin form changes; an older form is refused as `valid=false` |
 

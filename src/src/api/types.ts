@@ -23,6 +23,11 @@ export const COMMANDS = {
   providerList: 'provider_list',
   providerKeysApply: 'provider_keys_apply',
   providerClearKey: 'provider_clear_key',
+  providerLoginList: 'provider_login_list',
+  providerLoginStart: 'provider_login_start',
+  providerLoginCode: 'provider_login_code',
+  providerLoginCancel: 'provider_login_cancel',
+  providerLogout: 'provider_logout',
   customProviderList: 'custom_provider_list',
   customProviderSave: 'custom_provider_save',
   customProviderRemove: 'custom_provider_remove',
@@ -324,6 +329,71 @@ export interface ProviderSummary {
 /** `live: false` means the key is stored but only takes effect after a host restart. */
 export interface ProviderKeyResult {
   live: boolean
+}
+
+/**
+ * One provider the engine can sign in to.
+ *
+ * The list is the engine's own login registry (`provider_login_list`), not this application's key
+ * table: an OAuth credential lives in the engine's `agent.db`, so a login provider has no key to
+ * enter here and no row in `provider_list`. `status` is this host process's attempt state.
+ */
+export interface LoginProvider {
+  id: string
+  name: string
+  authenticated: boolean
+  available: boolean
+  status: 'idle' | 'pending' | 'authenticated' | 'failed' | 'cancelled'
+  message?: string
+  awaitingCode: boolean
+  accounts: LoginAccount[]
+}
+
+/** One stored account of a login provider, as the engine's own `/logout` lists them. */
+export interface LoginAccount {
+  id: number
+  label: string
+  detail: string
+  active: boolean
+  disconnectLabel?: string
+  manage?: { label: string; url: string }
+}
+
+export interface LoginProviders {
+  providers: LoginProvider[]
+}
+
+/**
+ * What one sign-in attempt has produced so far.
+ *
+ * `status: 'warning'` needs the reader's press before the browser opens: the engine's own warning
+ * text travels in `warning`, and `acceptRisk: true` is sent only from that press.
+ */
+export interface LoginStart {
+  providerId: string
+  name: string
+  status: 'warning' | 'pending' | 'authenticated' | 'failed' | 'cancelled'
+  awaitingCode: boolean
+  url?: string
+  instructions?: string
+  message?: string
+  detail?: string
+  warning?: string
+  /** Whether the desktop handed the address to the browser; false means the page must show it. */
+  opened: boolean
+}
+
+export interface LoginStep {
+  providerId: string
+  status: string
+  awaitingCode: boolean
+}
+
+export interface LoginLogout {
+  providerId: string
+  authenticated: boolean
+  accounts: LoginAccount[]
+  signOutWarning?: string
 }
 
 export interface CustomModelDefinition {
